@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Share Market Analyzer | Institutional F&O Terminal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      text-overflow: clip !important;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      overflow-x: auto;
+      overflow-y: auto;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* 1-Second Smooth Dark-to-Light Dissolve Intro */
+    #intro-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: radial-gradient(circle at 50% 45%, #131C31 0%, #090D16 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #F8FAFC;
+      opacity: 1;
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.65s ease;
+      pointer-events: all;
+    }
+    #intro-splash.dissolve-out {
+      opacity: 0;
+      background: #F8FAFC;
+      pointer-events: none;
+    }
+    @keyframes candlePulse {
+      0%, 100% { transform: scaleY(0.85); opacity: 0.75; }
+      50% { transform: scaleY(1.15); opacity: 1; }
+    }
+    .candle-bar {
+      transform-origin: bottom;
+      animation: candlePulse 0.9s ease-in-out infinite;
+    }
+
+    /* Spacious Scrollable Modals */
+    .spacious-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9990;
+      background: rgba(15, 23, 42, 0.68);
+      backdrop-filter: blur(4px);
+      overflow-y: auto;
+      overflow-x: auto;
+      padding: 72px 16px 88px 16px;
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+    }
+    .spacious-modal-backdrop.active {
+      display: flex;
+    }
+
+    /* Unfrozen Top Header */
+    header.top-nav {
+      position: relative;
+      width: 100%;
+      background: #FFFFFF;
+      border-bottom: 1px solid #E2E8F0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1-Second Dark-to-Light Smooth Intro Overlay -->
+  <div id="intro-splash">
+    <div class="flex items-end gap-2.5 h-16 mb-5">
+      <div class="w-2.5 h-8 bg-rose-500 rounded-sm candle-bar" style="animation-delay:0.0s;"></div>
+      <div class="w-2.5 h-11 bg-emerald-400 rounded-sm candle-bar" style="animation-delay:0.12s;"></div>
+      <div class="w-2.5 h-9 bg-emerald-500 rounded-sm candle-bar" style="animation-delay:0.24s;"></div>
+      <div class="w-2.5 h-14 bg-cyan-400 rounded-sm candle-bar" style="animation-delay:0.36s;"></div>
+      <div class="w-2.5 h-16 bg-emerald-400 rounded-sm candle-bar" style="animation-delay:0.48s;"></div>
+    </div>
+    <div class="text-xs font-bold tracking-[0.25em] text-emerald-400 uppercase mb-1.5">Institutional F&O Execution</div>
+    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">SHARE MARKET ANALYZER</h1>
+    <p class="text-xs text-slate-400 mt-2 tracking-wide">DISCIPLINE OVER EMOTION • PRECISION RISK MANAGEMENT</p>
+  </div>
+
+  <!-- Unfrozen Scrollable Top Header -->
+  <header class="top-nav">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center text-emerald-400 font-extrabold text-lg shadow-sm">
+          SMA
+        </div>
+        <div>
+          <div class="font-extrabold text-slate-900 text-base sm:text-lg leading-tight">Share Market Analyzer</div>
+          <div class="text-xs font-medium text-slate-500">Institutional F&O Terminal • NSE & BSE</div>
+        </div>
+      </div>
+
+      <!-- Navigation Controls (Hidden when Client is locked into their own terminal session) -->
+      <div id="global-nav-controls" class="flex flex-wrap items-center gap-2">
+        <button id="btn-tab-client" type="button" onclick="switchToClientPortal()" class="px-3.5 py-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 transition">
+          Client Portal
+        </button>
+        <button id="btn-tab-admin" type="button" onclick="requestAdminAccess()" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 transition">
+          Admin Terminal
+        </button>
+        <button id="btn-three-dots" type="button" onclick="openCenterCommandMenu()" class="hidden px-3.5 py-2 rounded-lg text-sm font-extrabold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition items-center gap-1.5">
+          <span>⋮</span>
+          <span>Menu</span>
+          <span id="pending-badge-top" class="hidden ml-1 px-1.5 py-0.5 text-[10px] rounded-full bg-rose-600 text-white">0</span>
+        </button>
+      </div>
+
+      <!-- Active Client Session Badge (Visible only when Client logs in) -->
+      <div id="client-session-controls" class="hidden items-center gap-2.5">
+        <span id="header-client-identity" class="text-xs font-bold text-slate-700 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200"></span>
+        <button type="button" onclick="logoutClientSession()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100">
+          Logout
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== ADMIN PORTAL VIEW ==================== -->
+  <main id="admin-view" class="hidden max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- Top Admin Action & Live IST Clock Bar -->
+    <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">ADMIN DESK LIVE</span>
+          <span id="ist-live-clock" class="mono text-xs font-bold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-md">IST --:--:--</span>
+          <span id="lock-status-pill" class="text-xs font-bold px-2.5 py-1 rounded-md bg-slate-100 text-slate-700">4:00 PM Partial-Pay Auto-Lock Active</span>
+        </div>
+        <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-2">F&O Market Scanner & Trade Execution Desk</h2>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button type="button" onclick="openCreateClientModal()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition">
+          + Create New Client ID
+        </button>
+        <button type="button" onclick="openCenterCommandMenu()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-900 text-white hover:bg-slate-800 shadow-sm transition">
+          ⋮ Clients & Payments (<span id="total-clients-count">0</span>)
+        </button>
+        <button type="button" onclick="logoutAdmin()" class="px-3.5 py-2.5 rounded-xl text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50">
+          Exit Admin
+        </button>
+      </div>
+    </div>
+
+    <!-- Best Market of the Day Scanner -->
+    <section class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">Best Market of the Day — Index Momentum Scanner</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Select the strongest index setup to broadcast capital-matched strikes to active clients.</p>
+        </div>
+        <button type="button" onclick="autoSelectBestMarket()" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100">
+          Auto-Pick Best Momentum Index
+        </button>
+      </div>
+
+      <div id="indices-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+    </section>
+
+    <!-- Live Trade Signal Publisher & Settlement Controls -->
+    <section class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">Publish & Manage Live F&O Trade Signal</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Lot sizes are automatically computed per client based on their registered capital.</p>
+        </div>
+        <span id="signal-live-badge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-slate-100 text-slate-600">NO ACTIVE TRADE</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Index</label>
+          <select id="sig-index" onchange="syncIndexDefaults()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-bold bg-white">
+            <option value="NIFTY 50">NIFTY 50 (Lot: 75)</option>
+            <option value="BANK NIFTY">BANK NIFTY (Lot: 15)</option>
+            <option value="SENSEX">SENSEX (Lot: 10)</option>
+            <option value="FINNIFTY">FINNIFTY (Lot: 25)</option>
+            <option value="MIDCAP NIFTY">MIDCAP NIFTY (Lot: 50)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Strike & Option Type</label>
+          <input id="sig-strike" type="text" placeholder="e.g. 24350 CE" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-bold" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Entry Price (₹)</label>
+          <input id="sig-entry" type="number" step="0.5" placeholder="e.g. 150" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-bold mono" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Target Price (₹)</label>
+          <input id="sig-target" type="number" step="0.5" placeholder="e.g. 220" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-bold mono" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Stop-Loss (₹)</label>
+          <input id="sig-sl" type="number" step="0.5" placeholder="e.g. 125" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-bold mono" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Current Strike LTP (₹)</label>
+          <input id="sig-ltp" type="number" step="0.5" placeholder="e.g. 150" oninput="updateLiveLtpFromInput()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-bold mono" />
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 mt-4 pt-4 border-t border-slate-100">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="publishTradeSignal()" class="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm">
+            Publish Live Trade to Active Clients
+          </button>
+          <button type="button" onclick="stepLtp(-10)" class="px-3 py-2 rounded-lg text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100">LTP -10</button>
+          <button type="button" onclick="stepLtp(-5)" class="px-3 py-2 rounded-lg text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100">LTP -5</button>
+          <button type="button" onclick="stepLtp(5)" class="px-3 py-2 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100">LTP +5</button>
+          <button type="button" onclick="stepLtp(10)" class="px-3 py-2 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100">LTP +10</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="settleActiveTrade('TARGET')" class="px-3.5 py-2 rounded-lg text-xs font-extrabold bg-emerald-700 text-white hover:bg-emerald-800">
+            Target Hit
+          </button>
+          <button type="button" onclick="settleActiveTrade('SL')" class="px-3.5 py-2 rounded-lg text-xs font-extrabold bg-rose-600 text-white hover:bg-rose-700">
+            SL Hit
+          </button>
+          <button type="button" onclick="settleActiveTrade('CMP')" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-800 text-white hover:bg-slate-900">
+            Close at Current LTP
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== CLIENT PORTAL VIEW ==================== -->
+  <main id="client-view" class="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- Client Login Screen (Shown when no client is logged in) -->
+    <section id="client-login-screen" class="max-w-md mx-auto bg-white border border-slate-200 rounded-2xl p-6 sm:p-7 shadow-sm">
+      <div class="text-center mb-5">
+        <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">CLIENT EXECUTION PORTAL</span>
+        <h2 class="text-xl font-extrabold text-slate-900 mt-3">Login to Your F&O Terminal</h2>
+        <p class="text-xs text-slate-500 mt-1">Enter your registered 10-digit mobile number and password issued by Share Market Analyzer.</p>
+      </div>
+
+      <div id="client-login-error" class="hidden mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700"></div>
+
+      <form onsubmit="event.preventDefault(); handleClientLogin();" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Registered Mobile Number (10 Digits)</label>
+          <input id="login-mobile" type="tel" inputmode="numeric" maxlength="10" placeholder="Enter 10-digit mobile number" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold mono focus:outline-none focus:border-emerald-600" required />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Terminal Password</label>
+          <input id="login-password" type="password" placeholder="Enter your password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:border-emerald-600" required />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl text-sm font-extrabold bg-slate-900 text-white hover:bg-slate-800 shadow-sm transition">
+          Access My Trading Terminal
+        </button>
+      </form>
+
+      <div class="mt-5 pt-4 border-t border-slate-100 text-center">
+        <p class="text-xs text-slate-500">Need an F&O terminal ID or subscription renewal?</p>
+        <a href="https://wa.me/918356079521?text=Hello%20Share%20Market%20Analyzer%2C%20I%20want%20to%20activate%20my%20F%26O%20Client%20Terminal%20ID." target="_blank" rel="noopener" class="inline-block mt-2 text-xs font-extrabold text-emerald-700 hover:underline">
+          Contact Desk on WhatsApp (+91 83560 79521) →
+        </a>
+      </div>
+    </section>
+
+    <!-- Client Payment / Trial Expiry Lock Screen -->
+    <section id="client-lock-screen" class="hidden max-w-lg mx-auto bg-white border-2 border-rose-200 rounded-2xl p-6 sm:p-8 shadow-md text-center">
+      <div class="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto text-2xl font-extrabold border border-rose-200">
+        🔒
+      </div>
+      <div id="lock-reason-badge" class="inline-block mt-4 px-3 py-1 rounded-full text-xs font-extrabold bg-rose-100 text-rose-700">
+        PAYMENT REQUIRED
+      </div>
+      <h2 id="lock-title" class="text-xl font-extrabold text-slate-900 mt-2">Terminal Access Locked</h2>
+      <p id="lock-description" class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed"></p>
+
+      <div class="mt-5 bg-slate-50 border border-slate-200 rounded-xl p-4 text-left space-y-2 text-xs">
+        <div class="flex justify-between">
+          <span class="text-slate-500 font-semibold">Client Name:</span>
+          <span id="lock-client-name" class="font-extrabold text-slate-900"></span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500 font-semibold">Package Selected:</span>
+          <span id="lock-package-name" class="font-extrabold text-slate-900"></span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500 font-semibold">Total Package Fee:</span>
+          <span id="lock-total-fee" class="font-extrabold text-slate-900 mono"></span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500 font-semibold">Amount Paid So Far:</span>
+          <span id="lock-paid-fee" class="font-extrabold text-emerald-700 mono"></span>
+        </div>
+        <div class="flex justify-between border-t border-slate-200 pt-2">
+          <span class="text-slate-700 font-bold">Balance Due:</span>
+          <span id="lock-due-fee" class="font-extrabold text-rose-600 mono"></span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500 font-semibold">Completion Window:</span>
+          <span id="lock-due-window" class="font-bold text-slate-800"></span>
+        </div>
+      </div>
+
+      <button type="button" onclick="triggerClientWhatsAppPay()" class="mt-6 w-full py-3.5 rounded-xl text-sm font-extrabold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition">
+        Pay
+      </button>
+      <p id="lock-pay-confirmation" class="hidden mt-3 text-xs font-bold text-emerald-700">
+        Payment request sent to Admin WhatsApp (+91 83560 79521). Your terminal will unlock immediately once Admin confirms Payment Done.
+      </p>
+    </section>
+
+    <!-- Active Client Dashboard -->
+    <div id="client-active-dashboard" class="hidden space-y-5">
+
+      <!-- Package & Market Hours Banner -->
+      <div class="bg-slate-900 text-white rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="client-tier-badge" class="px-2.5 py-0.5 rounded-md text-xs font-extrabold bg-emerald-500 text-slate-950">ACTIVE</span>
+            <span id="client-validity-text" class="text-xs font-semibold text-slate-300"></span>
+          </div>
+          <div id="client-package-summary" class="text-xs text-slate-400 mt-1.5"></div>
+        </div>
+        <div class="text-right">
+          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">NSE / BSE F&O Session</div>
+          <div class="mono text-xs font-extrabold text-emerald-400">09:15 AM – 03:30 PM IST</div>
+        </div>
+      </div>
+
+      <!-- Top Capital & Live Position Overview Bar -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+          <div class="text-xs font-bold text-slate-500">Total Capital</div>
+          <div id="ov-total-capital" class="mono text-xl font-extrabold text-slate-900 mt-1">₹0</div>
+          <div id="ov-net-value" class="text-xs font-semibold text-slate-500 mt-1">Net Account Value: ₹0</div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+          <div class="text-xs font-bold text-slate-500">Invested in Trade</div>
+          <div id="ov-invested" class="mono text-xl font-extrabold text-indigo-700 mt-1">₹0</div>
+          <div id="ov-cash-left" class="text-xs font-semibold text-slate-500 mt-1">Uninvested Cash: ₹0</div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+          <div class="text-xs font-bold text-slate-500">Current Position Value</div>
+          <div id="ov-current-value" class="mono text-xl font-extrabold text-slate-900 mt-1">₹0</div>
+          <div id="ov-qty-lots" class="text-xs font-semibold text-slate-500 mt-1">0 Lots (0 Qty)</div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+          <div class="text-xs font-bold text-slate-500">Live Profit / Loss</div>
+          <div id="ov-live-pnl" class="mono text-xl font-extrabold text-slate-900 mt-1">₹0</div>
+          <div id="ov-pnl-pct" class="text-xs font-bold text-slate-500 mt-1">0.00% Return</div>
+        </div>
+      </section>
+
+      <!-- Active Trade Signal Card -->
+      <section class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">Capital-Matched F&O Trade Signal</span>
+            <h3 id="ct-title" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">Waiting for Live Market Signal</h3>
+          </div>
+          <div class="text-right">
+            <div class="text-xs font-semibold text-slate-500">Live Option LTP</div>
+            <div id="ct-ltp" class="mono text-lg font-extrabold text-slate-900">--</div>
+          </div>
+        </div>
+
+        <div id="ct-empty-state" class="py-8 text-center text-xs sm:text-sm text-slate-500 font-medium">
+          No live F&O trade is active at this moment. Signals execute during market hours (09:15 AM – 03:30 PM IST).
+        </div>
+
+        <div id="ct-active-body" class="hidden space-y-4 pt-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-xs font-bold text-slate-500">Buying / Entry Price</div>
+              <div id="ct-entry" class="mono text-lg font-extrabold text-slate-900 mt-1">₹0</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
+              <div class="text-xs font-bold text-emerald-700">Target Price</div>
+              <div id="ct-target" class="mono text-lg font-extrabold text-emerald-800 mt-1">₹0</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200">
+              <div class="text-xs font-bold text-rose-700">Strict Stop-Loss</div>
+              <div id="ct-sl" class="mono text-lg font-extrabold text-rose-800 mt-1">₹0</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200">
+              <div class="text-xs font-bold text-indigo-700">Allocated Lots</div>
+              <div id="ct-lots" class="mono text-lg font-extrabold text-indigo-950 mt-0.5">0 Lots</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200">
+              <div class="text-xs font-bold text-indigo-700">Total Quantity</div>
+              <div id="ct-qty" class="mono text-lg font-extrabold text-indigo-950 mt-0.5">0 Qty</div>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-900">
+            Mandatory Execution Rule: Place your strict Stop-Loss immediately after entry and follow target levels without over-leveraging beyond allocated lots.
+          </div>
+        </div>
+      </section>
+
+      <!-- Client Personal Trade History -->
+      <section class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm">
+        <h3 class="text-base font-extrabold text-slate-900 mb-3">Your Closed Trade History</h3>
+        <div id="client-history-list" class="space-y-2.5 text-xs"></div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ==================== ADMIN LOGIN MODAL ==================== -->
+  <div id="modal-admin-login" class="spacious-modal-backdrop">
+    <div class="bg-white border border-slate-200 rounded-2xl max-w-md w-full p-6 shadow-xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-extrabold text-slate-900">Admin Terminal Authentication</h3>
+        <button type="button" onclick="closeModal('modal-admin-login')" class="text-slate-400 hover:text-slate-700 font-extrabold text-lg">✕</button>
+      </div>
+      <p class="text-xs text-slate-500 mb-4">Enter your Admin password to manage F&O signals, client terminals, and payment approvals.</p>
+      <div id="admin-login-err" class="hidden mb-3 p-2.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold border border-rose-200">Incorrect Admin password.</div>
+      <form onsubmit="event.preventDefault(); verifyAdminLogin();" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Admin Password</label>
+          <input id="admin-pass-input" type="password" placeholder="Enter Admin Password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold" required />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-extrabold bg-slate-900 text-white hover:bg-slate-800">
+          Unlock Admin Terminal
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== CREATE / EDIT CLIENT MODAL ==================== -->
+  <div id="modal-create-client" class="spacious-modal-backdrop">
+    <div class="bg-white border border-slate-200 rounded-2xl max-w-xl w-full p-6 sm:p-7 shadow-xl">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div>
+          <h3 id="client-modal-heading" class="text-lg font-extrabold text-slate-900">Create New Client ID</h3>
+          <p class="text-xs text-slate-500">Generate a dedicated F&O portal link, password, and package terms.</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-create-client')" class="text-slate-400 hover:text-slate-700 font-extrabold text-lg">✕</button>
+      </div>
+
+      <div id="create-client-error" class="hidden mt-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700"></div>
+
+      <form id="create-client-form" onsubmit="event.preventDefault(); handleSaveClient();" class="space-y-4 mt-4">
+        <input type="hidden" id="edit-terminal-id" value="" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Client Full Name *</label>
+            <input id="inp-client-name" type="text" placeholder="Enter full name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold" required />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Mobile Number (10 Digits) *</label>
+            <input id="inp-client-mobile" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold mono" required />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Trading Capital (₹) *</label>
+            <input id="inp-client-capital" type="number" min="5000" step="500" placeholder="e.g. 50000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold mono" required />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Client Password *</label>
+            <input id="inp-client-password" type="text" placeholder="Create login password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold" required />
+          </div>
+        </div>
+
+        <!-- 3 Access Status Tiers -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Access Status Tier *</label>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <label class="cursor-pointer border border-slate-300 rounded-xl p-3 flex items-start gap-2 hover:bg-slate-50">
+              <input type="radio" name="accessStatus" value="paid" checked class="mt-0.5" />
+              <div>
+                <div class="text-xs font-extrabold text-emerald-700">Paid Client</div>
+                <div class="text-[11px] text-slate-500">Active Link (30 Market Days)</div>
+              </div>
+            </label>
+            <label class="cursor-pointer border border-slate-300 rounded-xl p-3 flex items-start gap-2 hover:bg-slate-50">
+              <input type="radio" name="accessStatus" value="trial" class="mt-0.5" />
+              <div>
+                <div class="text-xs font-extrabold text-indigo-700">2-Day Trial</div>
+                <div class="text-[11px] text-slate-500">Auto-locks after 2 days</div>
+              </div>
+            </label>
+            <label class="cursor-pointer border border-slate-300 rounded-xl p-3 flex items-start gap-2 hover:bg-slate-50">
+              <input type="radio" name="accessStatus" value="unpaid" class="mt-0.5" />
+              <div>
+                <div class="text-xs font-extrabold text-rose-700">Unpaid Client</div>
+                <div class="text-[11px] text-slate-500">Locked until payment</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Package & Payment Details -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+          <div class="text-xs font-extrabold text-slate-800">Package & Installment Tracking</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Package Purchased</label>
+              <input id="inp-package-name" type="text" value="30 Market Days F&O Pro" placeholder="Package name" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-bold bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Due Completion Window (Days)</label>
+              <select id="inp-due-days" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-bold bg-white">
+                <option value="1">1 Day</option>
+                <option value="2">2 Days</option>
+                <option value="3">3 Days</option>
+                <option value="4">4 Days</option>
+                <option value="5">5 Days</option>
+                <option value="6">6 Days</option>
+                <option value="7" selected>7 Days</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Total Package Fee (₹)</label>
+              <input id="inp-pkg-total" type="number" min="0" value="25500" oninput="updateDuePreview()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-bold mono bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Amount Paid (₹)</label>
+              <input id="inp-pkg-paid" type="number" min="0" value="5500" oninput="updateDuePreview()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-bold mono bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Balance Due (₹)</label>
+              <div id="preview-due-amt" class="px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-extrabold text-rose-600 mono">₹20,000</div>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-500">
+            Note: Partial payment clients unlock for the same day upon approval and automatically lock after <strong>4:00 PM IST</strong> until the full balance is paid.
+          </p>
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl text-sm font-extrabold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm">
+          Save & Generate Client Portal Link
+        </button>
+      </form>
+
+      <!-- Generated Credentials Box -->
+      <div id="generated-credentials-box" class="hidden mt-5 p-4 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2.5">
+        <div class="text-xs font-extrabold text-emerald-800">Client Portal Ready — Share via WhatsApp</div>
+        <pre id="generated-share-text" class="text-xs font-semibold text-slate-800 whitespace-pre-wrap bg-white p-3 rounded-lg border border-emerald-200"></pre>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="copyGeneratedInvite()" class="px-3.5 py-2 rounded-lg text-xs font-extrabold bg-slate-900 text-white hover:bg-slate-800">
+            Copy Link & Credentials
+          </button>
+          <a id="whatsapp-share-invite-btn" href="#" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-lg text-xs font-extrabold bg-emerald-600 text-white hover:bg-emerald-700">
+            Send on WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CENTERED THREE-DOTS COMMAND POPUP ==================== -->
+  <div id="modal-center-menu" class="spacious-modal-backdrop">
+    <div class="bg-white border border-slate-200 rounded-2xl max-w-3xl w-full p-6 sm:p-7 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">Client Directory & Payment Approvals</h3>
+          <p class="text-xs text-slate-500">Manage Paid Clients, 2-Day Trial Clients, and WhatsApp Payment Confirmations.</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-center-menu')" class="text-slate-400 hover:text-slate-700 font-extrabold text-lg">✕</button>
+      </div>
+
+      <!-- Primary Category Buttons -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-2.5">Active Clients</div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="menu-btn-paid" type="button" onclick="selectMenuSection('paid')" class="py-2.5 px-3 rounded-xl text-xs font-extrabold bg-emerald-600 text-white shadow-sm">
+              Paid (<span id="count-paid">0</span>)
+            </button>
+            <button id="menu-btn-trial" type="button" onclick="selectMenuSection('trial')" class="py-2.5 px-3 rounded-xl text-xs font-extrabold bg-white text-slate-800 border border-slate-300 hover:bg-slate-100">
+              Trial (<span id="count-trial">0</span>)
+            </button>
+          </div>
+        </div>
+
+        <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50 flex flex-col justify-between">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-2.5">Payment Queue & Locks</div>
+          <button id="menu-btn-payments" type="button" onclick="selectMenuSection('payments')" class="w-full py-2.5 px-3 rounded-xl text-xs font-extrabold bg-white text-slate-800 border border-slate-300 hover:bg-slate-100">
+            Payments & Locked (<span id="count-payments">0</span>)
+          </button>
+        </div>
+      </div>
+
+      <!-- Dynamic List Content -->
+      <div id="menu-section-content" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_PASS = 'admin2026';
+    const ADMIN_WHATSAPP = '918356079521';
+    const STORAGE_KEY = 'sma_live_production_v1';
+
+    const INDICES = {
+      'NIFTY 50': { lotSize: 75, spot: 24380, changePct: 0.92, defaultStrike: '24350 CE', entry: 150, target: 225, sl: 125 },
+      'BANK NIFTY': { lotSize: 15, spot: 52140, changePct: 1.18, defaultStrike: '52100 CE', entry: 310, target: 440, sl: 260 },
+      'SENSEX': { lotSize: 10, spot: 80120, changePct: 0.78, defaultStrike: '80100 CE', entry: 240, target: 350, sl: 200 },
+      'FINNIFTY': { lotSize: 25, spot: 23690, changePct: 0.65, defaultStrike: '23700 CE', entry: 130, target: 195, sl: 105 },
+      'MIDCAP NIFTY': { lotSize: 50, spot: 12740, changePct: 1.05, defaultStrike: '12750 CE', entry: 110, target: 165, sl: 90 }
+    };
+
+    let state = {
+      clients: [],
+      activeSignal: null,
+      selectedIndex: 'BANK NIFTY',
+      paymentRequests: []
+    };
+
+    let currentLoggedClientId = null;
+    let isAdminAuthenticated = false;
+    let activeMenuTab = 'paid';
+    let lastGeneratedInviteText = '';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            clients: Array.isArray(parsed.clients) ? parsed.clients : [],
+            activeSignal: parsed.activeSignal || null,
+            selectedIndex: parsed.selectedIndex || 'BANK NIFTY',
+            paymentRequests: Array.isArray(parsed.paymentRequests) ? parsed.paymentRequests : []
+          };
+        }
+      } catch (e) {
+        console.warn('State reset to clean production defaults.');
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Storage error:', e);
+      }
+    }
+
+    function getISTInfo() {
+      const now = new Date();
+      const istString = now.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' });
+      const istDate = new Date(istString);
+      const yyyy = istDate.getFullYear();
+      const mm = String(istDate.getMonth() + 1).padStart(2, '0');
+      const dd = String(istDate.getDate()).padStart(2, '0');
+      const hours = istDate.getHours();
+      const minutes = istDate.getMinutes();
+      const seconds = istDate.getSeconds();
+      const dateStr = `${yyyy}-${mm}-${dd}`;
+      const timeStr = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')} IST`;
+      const isAfter4PM = hours >= 16;
+      return { istDate, dateStr, timeStr, isAfter4PM };
+    }
+
+    function formatINR(num) {
+      const n = Math.round(Number(num) || 0);
+      return '₹' + n.toLocaleString('en-IN');
+    }
+
+    function evaluateClientAccess(client) {
+      const { dateStr, isAfter4PM } = getISTInfo();
+      const nowMs = Date.now();
+
+      if (client.accessStatus === 'unpaid') {
+        return {
+          unlocked: false,
+          reason: 'PAYMENT REQUIRED',
+          title: 'Subscription Activation Pending',
+          message: 'Complete your package payment to unlock live F&O execution signals.'
+        };
+      }
+
+      if (client.accessStatus === 'trial') {
+        const expiresAt = client.trialExpiresAt || (client.createdAt + 2 * 24 * 60 * 60 * 1000);
+        if (nowMs >= expiresAt) {
+          return {
+            unlocked: false,
+            reason: '2-DAY TRIAL EXPIRED',
+            title: 'Your 2-Day Trial Has Ended',
+            message: 'Your 2-day trial window is complete. Complete your package payment to continue accessing live trades.'
+          };
+        }
+        const hoursLeft = Math.max(1, Math.ceil((expiresAt - nowMs) / (1000 * 60 * 60)));
+        return {
+          unlocked: true,
+          badge: `2-DAY TRIAL (${hoursLeft}h LEFT)`,
+          validity: 'Auto-locks immediately after 2 days unless upgraded to Paid.'
+        };
+      }
+
+      // Paid client logic: check partial payment vs 100% paid
+      const total = Number(client.packageTotal) || 0;
+      const paid = Number(client.packagePaid) || 0;
+      const isPartial = paid < total;
+
+      if (isPartial) {
+        if (client.lastApprovedDateIST !== dateStr) {
+          return {
+            unlocked: false,
+            reason: 'INSTALLMENT DUE',
+            title: 'Daily Balance Payment Required',
+            message: 'Your partial payment validity ended for the previous market session. Complete your balance payment to unlock today’s session.'
+          };
+        }
+        if (isAfter4PM) {
+          return {
+            unlocked: false,
+            reason: '4:00 PM IST AUTO-LOCK',
+            title: 'Session Locked After 4:00 PM IST',
+            message: 'Partial-payment terminals automatically lock after 4:00 PM IST. Complete your remaining balance to unlock continuous 30-market-day access.'
+          };
+        }
+        return {
+          unlocked: true,
+          badge: 'PARTIAL PAID (ACTIVE TODAY)',
+          validity: 'Active until 4:00 PM IST today • Complete balance within ' + (client.dueDays || 7) + ' days.'
+        };
+      }
+
+      const daysLeft = client.marketDaysRemaining != null ? client.marketDaysRemaining : 30;
+      if (daysLeft <= 0) {
+        return {
+          unlocked: false,
+          reason: '30 MARKET DAYS COMPLETED',
+          title: 'Package Renewal Required',
+          message: 'Your 30 F&O market days have completed. Renew your package to continue.'
+        };
+      }
+
+      return {
+        unlocked: true,
+        badge: 'PAID ACTIVE',
+        validity: `${daysLeft} F&O Market Days Remaining (Weekends & Holidays Excluded)`
+      };
+    }
+
+    function calculateClientPosition(client) {
+      const capital = Number(client.capital) || 0;
+      const sig = state.activeSignal;
+      let invested = 0;
+      let currentValue = 0;
+      let livePnl = 0;
+      let lots = 0;
+      let qty = 0;
+      let lotSize = 0;
+
+      if (sig && sig.status === 'ACTIVE') {
+        lotSize = INDICES[sig.index]?.lotSize || 75;
+        const costPerLot = sig.entry * lotSize;
+        lots = costPerLot > 0 ? Math.floor(capital / costPerLot) : 0;
+        qty = lots * lotSize;
+        invested = qty * sig.entry;
+        currentValue = qty * sig.ltp;
+        livePnl = currentValue - invested;
+      }
+
+      const realizedPnl = (client.history || []).reduce((acc, h) => acc + (Number(h.pnl) || 0), 0);
+      const totalPnl = (sig && sig.status === 'ACTIVE') ? livePnl : realizedPnl;
+      const cashLeft = Math.max(0, capital - invested);
+      const netValue = capital + totalPnl;
+
+      return { capital, invested, cashLeft, currentValue, livePnl, realizedPnl, totalPnl, lots, qty, lotSize, netValue };
+    }
+
+    /* ==================== NAVIGATION & AUTH ==================== */
+    function switchToClientPortal() {
+      document.getElementById('admin-view').classList.add('hidden');
+      document.getElementById('client-view').classList.remove('hidden');
+      document.getElementById('btn-three-dots').classList.add('hidden');
+      document.getElementById('btn-three-dots').classList.remove('flex');
+      renderClientView();
+    }
+
+    function requestAdminAccess() {
+      if (isAdminAuthenticated) {
+        openAdminPortal();
+      } else {
+        document.getElementById('admin-login-err').classList.add('hidden');
+        document.getElementById('admin-pass-input').value = '';
+        openModal('modal-admin-login');
+      }
+    }
+
+    function verifyAdminLogin() {
+      const val = document.getElementById('admin-pass-input').value.trim();
+      if (val === ADMIN_PASS) {
+        isAdminAuthenticated = true;
+        closeModal('modal-admin-login');
+        openAdminPortal();
+      } else {
+        document.getElementById('admin-login-err').classList.remove('hidden');
+      }
+    }
+
+    function openAdminPortal() {
+      document.getElementById('client-view').classList.add('hidden');
+      document.getElementById('admin-view').classList.remove('hidden');
+      const dotsBtn = document.getElementById('btn-three-dots');
+      dotsBtn.classList.remove('hidden');
+      dotsBtn.classList.add('flex');
+      renderAdminView();
+    }
+
+    function logoutAdmin() {
+      isAdminAuthenticated = false;
+      switchToClientPortal();
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add('active');
+      el.scrollTop = 0;
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('active');
+    }
+
+    /* ==================== ADMIN PORTAL LOGIC ==================== */
+    function renderAdminView() {
+      document.getElementById('total-clients-count').textContent = state.clients.length;
+      updatePendingBadge();
+      renderIndicesGrid();
+      syncSignalFormWithState();
+    }
+
+    function updatePendingBadge() {
+      const pendingCount = state.paymentRequests.length + state.clients.filter(c => !evaluateClientAccess(c).unlocked).length;
+      const badge = document.getElementById('pending-badge-top');
+      if (pendingCount > 0) {
+        badge.textContent = pendingCount;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function renderIndicesGrid() {
+      const grid = document.getElementById('indices-grid');
+      grid.innerHTML = Object.entries(INDICES).map(([name, info]) => {
+        const isSelected = state.selectedIndex === name;
+        return `
+          <div onclick="selectAdminIndex('${name}')" class="cursor-pointer rounded-xl p-3.5 border transition ${isSelected ? 'border-emerald-600 bg-emerald-50/70 ring-2 ring-emerald-500/20' : 'border-slate-200 bg-slate-50 hover:bg-white'}">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-slate-900">${name}</span>
+              <span class="text-[11px] font-bold text-emerald-700">+${info.changePct}%</span>
+            </div>
+            <div class="mono text-base font-extrabold text-slate-900 mt-1.5">${info.spot.toLocaleString('en-IN')}</div>
+            <div class="text-[11px] font-semibold text-slate-500 mt-1">Lot Size: ${info.lotSize} Qty</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectAdminIndex(name) {
+      state.selectedIndex = name;
+      document.getElementById('sig-index').value = name;
+      syncIndexDefaults();
+      saveState();
+      renderIndicesGrid();
+    }
+
+    function autoSelectBestMarket() {
+      let bestName = 'BANK NIFTY';
+      let maxPct = -999;
+      for (const [name, info] of Object.entries(INDICES)) {
+        if (info.changePct > maxPct) {
+          maxPct = info.changePct;
+          bestName = name;
+        }
+      }
+      selectAdminIndex(bestName);
+    }
+
+    function syncIndexDefaults() {
+      const idx = document.getElementById('sig-index').value;
+      const info = INDICES[idx];
+      if (!info) return;
+      document.getElementById('sig-strike').value = info.defaultStrike;
+      document.getElementById('sig-entry').value = info.entry;
+      document.getElementById('sig-target').value = info.target;
+      document.getElementById('sig-sl').value = info.sl;
+      document.getElementById('sig-ltp').value = info.entry;
+    }
+
+    function syncSignalFormWithState() {
+      const badge = document.getElementById('signal-live-badge');
+      if (state.activeSignal && state.activeSignal.status === 'ACTIVE') {
+        const s = state.activeSignal;
+        document.getElementById('sig-index').value = s.index;
+        document.getElementById('sig-strike').value = s.strike;
+        document.getElementById('sig-entry').value = s.entry;
+        document.getElementById('sig-target').value = s.target;
+        document.getElementById('sig-sl').value = s.sl;
+        document.getElementById('sig-ltp').value = s.ltp;
+        badge.textContent = `LIVE: ${s.index} ${s.strike} @ ₹${s.ltp}`;
+        badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800';
+      } else {
+        badge.textContent = 'NO ACTIVE TRADE';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-slate-100 text-slate-600';
+        if (!document.getElementById('sig-strike').value) {
+          syncIndexDefaults();
+        }
+      }
+    }
+
+    function publishTradeSignal() {
+      const index = document.getElementById('sig-index').value;
+      const strike = document.getElementById('sig-strike').value.trim();
+      const entry = parseFloat(document.getElementById('sig-entry').value);
+      const target = parseFloat(document.getElementById('sig-target').value);
+      const sl = parseFloat(document.getElementById('sig-sl').value);
+      const ltp = parseFloat(document.getElementById('sig-ltp').value) || entry;
+
+      if (!strike || isNaN(entry) || isNaN(target) || isNaN(sl)) {
+        alert('Please enter valid Strike, Entry, Target, and Stop-Loss prices.');
+        return;
+      }
+
+      state.activeSignal = {
+        id: 'SIG-' + Date.now(),
+        index,
+        strike,
+        entry,
+        target,
+        sl,
+        ltp,
+        status: 'ACTIVE',
+        publishedAt: getISTInfo().timeStr
+      };
+      saveState();
+      renderAdminView();
+      if (currentLoggedClientId) renderClientView();
+    }
+
+    function stepLtp(delta) {
+      if (!state.activeSignal || state.activeSignal.status !== 'ACTIVE') return;
+      state.activeSignal.ltp = Math.max(1, Number((state.activeSignal.ltp + delta).toFixed(2)));
+      document.getElementById('sig-ltp').value = state.activeSignal.ltp;
+      saveState();
+      renderAdminView();
+      if (currentLoggedClientId) renderClientView();
+    }
+
+    function updateLiveLtpFromInput() {
+      if (!state.activeSignal || state.activeSignal.status !== 'ACTIVE') return;
+      const val = parseFloat(document.getElementById('sig-ltp').value);
+      if (!isNaN(val) && val > 0) {
+        state.activeSignal.ltp = val;
+        saveState();
+        syncSignalFormWithState();
+        if (currentLoggedClientId) renderClientView();
+      }
+    }
+
+    function settleActiveTrade(outcome) {
+      const sig = state.activeSignal;
+      if (!sig || sig.status !== 'ACTIVE') return;
+
+      const exitPrice = outcome === 'TARGET' ? sig.target : outcome === 'SL' ? sig.sl : sig.ltp;
+      const { dateStr } = getISTInfo();
+
+      state.clients.forEach(client => {
+        if (!evaluateClientAccess(client).unlocked) return;
+        const pos = calculateClientPosition(client);
+        if (pos.qty <= 0) return;
+        const pnl = (exitPrice - sig.entry) * pos.qty;
+        if (!Array.isArray(client.history)) client.history = [];
+        client.history.unshift({
+          date: dateStr,
+          trade: `${sig.index} ${sig.strike}`,
+          lots: pos.lots,
+          qty: pos.qty,
+          entry: sig.entry,
+          exit: exitPrice,
+          outcome,
+          pnl
+        });
+      });
+
+      state.activeSignal = null;
+      saveState();
+      renderAdminView();
+      if (currentLoggedClientId) renderClientView();
+    }
+
+    /* ==================== CLIENT ONBOARDING & EDIT ==================== */
+    function openCreateClientModal(existingClient = null) {
+      const errBox = document.getElementById('create-client-error');
+      errBox.classList.add('hidden');
+      document.getElementById('generated-credentials-box').classList.add('hidden');
+
+      if (existingClient) {
+        document.getElementById('client-modal-heading').textContent = 'Edit Client Portal & Package';
+        document.getElementById('edit-terminal-id').value = existingClient.terminalId;
+        document.getElementById('inp-client-name').value = existingClient.fullName;
+        document.getElementById('inp-client-mobile').value = existingClient.mobile;
+        document.getElementById('inp-client-capital').value = existingClient.capital;
+        document.getElementById('inp-client-password').value = existingClient.password;
+        document.getElementById('inp-package-name').value = existingClient.packageName || '30 Market Days F&O Pro';
+        document.getElementById('inp-pkg-total').value = existingClient.packageTotal ?? 25500;
+        document.getElementById('inp-pkg-paid').value = existingClient.packagePaid ?? 5500;
+        document.getElementById('inp-due-days').value = existingClient.dueDays || 7;
+        const radios = document.querySelectorAll('input[name="accessStatus"]');
+        radios.forEach(r => r.checked = (r.value === existingClient.accessStatus));
+      } else {
+        document.getElementById('client-modal-heading').textContent = 'Create New Client ID';
+        document.getElementById('edit-terminal-id').value = '';
+        document.getElementById('inp-client-name').value = '';
+        document.getElementById('inp-client-mobile').value = '';
+        document.getElementById('inp-client-capital').value = '50000';
+        document.getElementById('inp-client-password').value = '';
+        document.getElementById('inp-package-name').value = '30 Market Days F&O Pro';
+        document.getElementById('inp-pkg-total').value = '25500';
+        document.getElementById('inp-pkg-paid').value = '5500';
+        document.getElementById('inp-due-days').value = '7';
+        document.querySelector('input[name="accessStatus"][value="paid"]').checked = true;
+      }
+
+      updateDuePreview();
+      openModal('modal-create-client');
+    }
+
+    function updateDuePreview() {
+      const total = Number(document.getElementById('inp-pkg-total').value) || 0;
+      const paid = Number(document.getElementById('inp-pkg-paid').value) || 0;
+      const due = Math.max(0, total - paid);
+      document.getElementById('preview-due-amt').textContent = formatINR(due);
+    }
+
+    function handleSaveClient() {
+      const errBox = document.getElementById('create-client-error');
+      errBox.classList.add('hidden');
+
+      const editId = document.getElementById('edit-terminal-id').value.trim();
+      const fullName = document.getElementById('inp-client-name').value.trim();
+      const mobile = document.getElementById('inp-client-mobile').value.replace(/\D/g, '').slice(0, 10);
+      const capital = Number(document.getElementById('inp-client-capital').value);
+      const password = document.getElementById('inp-client-password').value.trim();
+      const accessStatus = document.querySelector('input[name="accessStatus"]:checked')?.value || 'paid';
+      const packageName = document.getElementById('inp-package-name').value.trim() || '30 Market Days F&O Pro';
+      const packageTotal = Number(document.getElementById('inp-pkg-total').value) || 0;
+      const packagePaid = Number(document.getElementById('inp-pkg-paid').value) || 0;
+      const dueDays = Number(document.getElementById('inp-due-days').value) || 7;
+
+      if (!fullName) {
+        errBox.textContent = 'Please enter the client full name.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      if (mobile.length !== 10) {
+        errBox.textContent = 'Mobile number must be exactly 10 numeric digits.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      if (!capital || capital <= 0) {
+        errBox.textContent = 'Please enter valid trading capital.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      if (!password) {
+        errBox.textContent = 'Please set a client password.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      const { dateStr } = getISTInfo();
+      const nowMs = Date.now();
+      const terminalId = editId || ('SMA-' + Math.floor(1000 + Math.random() * 9000));
+
+      const clientObj = {
+        terminalId,
+        fullName,
+        mobile,
+        capital,
+        password,
+        accessStatus,
+        packageName,
+        packageTotal,
+        packagePaid,
+        dueDays,
+        createdAt: nowMs,
+        trialExpiresAt: accessStatus === 'trial' ? nowMs + (2 * 24 * 60 * 60 * 1000) : null,
+        lastApprovedDateIST: accessStatus === 'paid' ? dateStr : null,
+        marketDaysRemaining: 30,
+        history: []
+      };
+
+      const existingIdx = state.clients.findIndex(c => c.terminalId === terminalId);
+      if (existingIdx >= 0) {
+        clientObj.history = state.clients[existingIdx].history || [];
+        state.clients[existingIdx] = clientObj;
+      } else {
+        state.clients.unshift(clientObj);
+      }
+
+      saveState();
+      renderAdminView();
+
+      const baseUrl = window.location.origin + window.location.pathname;
+      const portalLink = `${baseUrl}?terminal=${terminalId}&id=${mobile}`;
+      const tierLabel = accessStatus === 'trial' ? '2-Day Trial' : accessStatus === 'paid' ? 'Paid Active' : 'Unpaid (Payment Pending)';
+
+      lastGeneratedInviteText =
+`Share Market Analyzer — F&O Client Terminal
+Client: ${fullName}
+Portal Link: ${portalLink}
+Login Mobile: ${mobile}
+Password: ${password}
+Capital: ${formatINR(capital)}
+Plan: ${packageName} (${tierLabel})`;
+
+      document.getElementById('generated-share-text').textContent = lastGeneratedInviteText;
+      document.getElementById('whatsapp-share-invite-btn').href = `https://wa.me/91${mobile}?text=${encodeURIComponent(lastGeneratedInviteText)}`;
+      document.getElementById('generated-credentials-box').classList.remove('hidden');
+    }
+
+    function copyGeneratedInvite() {
+      if (!lastGeneratedInviteText) return;
+      navigator.clipboard.writeText(lastGeneratedInviteText);
+      alert('Portal link and credentials copied to clipboard!');
+    }
+
+    /* ==================== CENTERED THREE-DOTS COMMAND MENU ==================== */
+    function openCenterCommandMenu() {
+      openModal('modal-center-menu');
+      selectMenuSection(activeMenuTab);
+    }
+
+    function selectMenuSection(tab) {
+      activeMenuTab = tab;
+
+      const paidClients = state.clients.filter(c => c.accessStatus === 'paid');
+      const trialClients = state.clients.filter(c => c.accessStatus === 'trial');
+      const paymentQueue = state.clients.filter(c => !evaluateClientAccess(c).unlocked || state.paymentRequests.some(r => r.terminalId === c.terminalId));
+
+      document.getElementById('count-paid').textContent = paidClients.length;
+      document.getElementById('count-trial').textContent = trialClients.length;
+      document.getElementById('count-payments').textContent = paymentQueue.length;
+
+      ['paid', 'trial', 'payments'].forEach(t => {
+        const btn = document.getElementById('menu-btn-' + t);
+        if (!btn) return;
+        if (t === tab) {
+          btn.className = 'w-full py-2.5 px-3 rounded-xl text-xs font-extrabold bg-emerald-600 text-white shadow-sm';
+        } else {
+          btn.className = 'w-full py-2.5 px-3 rounded-xl text-xs font-extrabold bg-white text-slate-800 border border-slate-300 hover:bg-slate-100';
+        }
+      });
+
+      const container = document.getElementById('menu-section-content');
+      let list = tab === 'paid' ? paidClients : tab === 'trial' ? trialClients : paymentQueue;
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="p-8 text-center border border-dashed border-slate-300 rounded-2xl text-xs font-semibold text-slate-500">
+            No clients found in this category yet. Click "+ Create New Client ID" to add a client.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list.map(client => {
+        const access = evaluateClientAccess(client);
+        const pos = calculateClientPosition(client);
+        const due = Math.max(0, (Number(client.packageTotal) || 0) - (Number(client.packagePaid) || 0));
+        const hasPendingReq = state.paymentRequests.some(r => r.terminalId === client.terminalId);
+
+        return `
+          <div class="border border-slate-200 rounded-2xl p-4 bg-white space-y-3">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-extrabold text-sm text-slate-900">${client.fullName}</span>
+                  <span class="mono text-xs font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded">${client.mobile}</span>
+                  <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${access.unlocked ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">
+                    ${access.unlocked ? access.badge : access.reason}
+                  </span>
+                  ${hasPendingReq ? '<span class="text-[11px] font-extrabold px-2 py-0.5 rounded bg-amber-100 text-amber-800">WhatsApp Pay Requested</span>' : ''}
+                </div>
+                <div class="text-xs text-slate-500 mt-1">
+                  Capital: <strong class="text-slate-900 mono">${formatINR(client.capital)}</strong> •
+                  Package: <strong>${client.packageName}</strong> (Paid ${formatINR(client.packagePaid)} / ${formatINR(client.packageTotal)} • Due: <strong class="text-rose-600">${formatINR(due)}</strong> in ${client.dueDays}d)
+                </div>
+              </div>
+
+              <div class="text-right">
+                <div class="text-[11px] font-semibold text-slate-500">Client Live / Realized P&L</div>
+                <div class="mono text-sm font-extrabold ${pos.totalPnl >= 0 ? 'text-emerald-700' : 'text-rose-600'}">
+                  ${access.unlocked ? (pos.totalPnl >= 0 ? '+' : '') + formatINR(pos.totalPnl) : '--'}
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+              <div class="text-slate-600 font-semibold">
+                ${access.unlocked && state.activeSignal ? `Active Trade: <strong>${state.activeSignal.index} ${state.activeSignal.strike}</strong> (${pos.lots} Lots / ${pos.qty} Qty)` : 'Password: <span class="mono font-bold">' + client.password + '</span>'}
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                ${(!access.unlocked || due > 0) ? `
+                  <button type="button" onclick="confirmPaymentDone('${client.terminalId}')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-600 text-white hover:bg-emerald-700">
+                    Payment Done
+                  </button>
+                ` : ''}
+                <button type="button" onclick="editClientById('${client.terminalId}')" class="px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-800 hover:bg-slate-50">
+                  Edit
+                </button>
+                <button type="button" onclick="deleteClientById('${client.terminalId}')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100">
+                  Remove
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function confirmPaymentDone(terminalId) {
+      const client = state.clients.find(c => c.terminalId === terminalId);
+      if (!client) return;
+      const { dateStr } = getISTInfo();
+
+      client.accessStatus = 'paid';
+      client.lastApprovedDateIST = dateStr;
+      if (Number(client.packagePaid) <= 0) {
+        client.packagePaid = 5500;
+      } else if (Number(client.packagePaid) < Number(client.packageTotal)) {
+        client.packagePaid = Number(client.packageTotal);
+      }
+      client.marketDaysRemaining = client.marketDaysRemaining || 30;
+
+      state.paymentRequests = state.paymentRequests.filter(r => r.terminalId !== terminalId);
+      saveState();
+      renderAdminView();
+      selectMenuSection(activeMenuTab);
+      if (currentLoggedClientId === terminalId) renderClientView();
+    }
+
+    function editClientById(terminalId) {
+      const client = state.clients.find(c => c.terminalId === terminalId);
+      if (!client) return;
+      closeModal('modal-center-menu');
+      openCreateClientModal(client);
+    }
+
+    function deleteClientById(terminalId) {
+      if (!confirm('Remove this client terminal permanently?')) return;
+      state.clients = state.clients.filter(c => c.terminalId !== terminalId);
+      state.paymentRequests = state.paymentRequests.filter(r => r.terminalId !== terminalId);
+      saveState();
+      renderAdminView();
+      selectMenuSection(activeMenuTab);
+    }
+
+    /* ==================== CLIENT PORTAL LOGIC ==================== */
+    function handleClientLogin() {
+      const mobile = document.getElementById('login-mobile').value.replace(/\D/g, '').slice(0, 10);
+      const pass = document.getElementById('login-password').value.trim();
+      const errEl = document.getElementById('client-login-error');
+      errEl.classList.add('hidden');
+
+      const matched = state.clients.find(c => c.mobile === mobile && c.password === pass);
+      if (!matched) {
+        errEl.textContent = 'Invalid 10-digit mobile number or password. Contact Share Market Analyzer (+91 83560 79521) if you need credentials.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      currentLoggedClientId = matched.terminalId;
+      document.getElementById('global-nav-controls').classList.add('hidden');
+      const sessionBar = document.getElementById('client-session-controls');
+      sessionBar.classList.remove('hidden');
+      sessionBar.classList.add('flex');
+      document.getElementById('header-client-identity').textContent = `${matched.fullName} (${matched.mobile})`;
+
+      renderClientView();
+    }
+
+    function logoutClientSession() {
+      currentLoggedClientId = null;
+      document.getElementById('client-session-controls').classList.add('hidden');
+      document.getElementById('client-session-controls').classList.remove('flex');
+      document.getElementById('global-nav-controls').classList.remove('hidden');
+      renderClientView();
+    }
+
+    function renderClientView() {
+      const loginSec = document.getElementById('client-login-screen');
+      const lockSec = document.getElementById('client-lock-screen');
+      const dashSec = document.getElementById('client-active-dashboard');
+
+      if (!currentLoggedClientId) {
+        loginSec.classList.remove('hidden');
+        lockSec.classList.add('hidden');
+        dashSec.classList.add('hidden');
+        return;
+      }
+
+      const client = state.clients.find(c => c.terminalId === currentLoggedClientId);
+      if (!client) {
+        logoutClientSession();
+        return;
+      }
+
+      loginSec.classList.add('hidden');
+      const access = evaluateClientAccess(client);
+
+      if (!access.unlocked) {
+        dashSec.classList.add('hidden');
+        lockSec.classList.remove('hidden');
+        const due = Math.max(0, (Number(client.packageTotal) || 0) - (Number(client.packagePaid) || 0));
+        document.getElementById('lock-reason-badge').textContent = access.reason;
+        document.getElementById('lock-title').textContent = access.title;
+        document.getElementById('lock-description').textContent = access.message;
+        document.getElementById('lock-client-name').textContent = `${client.fullName} (${client.mobile})`;
+        document.getElementById('lock-package-name').textContent = client.packageName;
+        document.getElementById('lock-total-fee').textContent = formatINR(client.packageTotal);
+        document.getElementById('lock-paid-fee').textContent = formatINR(client.packagePaid);
+        document.getElementById('lock-due-fee').textContent = formatINR(due);
+        document.getElementById('lock-due-window').textContent = `${client.dueDays || 7} Days`;
+        return;
+      }
+
+      lockSec.classList.add('hidden');
+      dashSec.classList.remove('hidden');
+
+      const due = Math.max(0, (Number(client.packageTotal) || 0) - (Number(client.packagePaid) || 0));
+      document.getElementById('client-tier-badge').textContent = access.badge;
+      document.getElementById('client-validity-text').textContent = access.validity;
+      document.getElementById('client-package-summary').textContent =
+        `Plan: ${client.packageName} • Paid: ${formatINR(client.packagePaid)} / ${formatINR(client.packageTotal)} • Balance Due: ${formatINR(due)}`;
+
+      const pos = calculateClientPosition(client);
+      document.getElementById('ov-total-capital').textContent = formatINR(pos.capital);
+      document.getElementById('ov-net-value').textContent = `Net Account Value: ${formatINR(pos.netValue)}`;
+      document.getElementById('ov-invested').textContent = formatINR(pos.invested);
+      document.getElementById('ov-cash-left').textContent = `Uninvested Cash: ${formatINR(pos.cashLeft)}`;
+      document.getElementById('ov-current-value').textContent = formatINR(pos.currentValue);
+      document.getElementById('ov-qty-lots').textContent = `${pos.lots} Lots (${pos.qty} Qty)`;
+
+      const pnlEl = document.getElementById('ov-live-pnl');
+      const pctEl = document.getElementById('ov-pnl-pct');
+      const baseForPct = pos.invested > 0 ? pos.invested : pos.capital;
+      const pct = baseForPct > 0 ? ((pos.totalPnl / baseForPct) * 100).toFixed(2) : '0.00';
+
+      pnlEl.textContent = `${pos.totalPnl >= 0 ? '+' : ''}${formatINR(pos.totalPnl)}`;
+      pnlEl.className = `mono text-xl font-extrabold mt-1 ${pos.totalPnl >= 0 ? 'text-emerald-700' : 'text-rose-600'}`;
+      pctEl.textContent = `${pos.totalPnl >= 0 ? '+' : ''}${pct}% Return`;
+      pctEl.className = `text-xs font-bold mt-1 ${pos.totalPnl >= 0 ? 'text-emerald-700' : 'text-rose-600'}`;
+
+      const sig = state.activeSignal;
+      if (sig && sig.status === 'ACTIVE') {
+        document.getElementById('ct-title').textContent = `${sig.index} — ${sig.strike}`;
+        document.getElementById('ct-ltp').textContent = `₹${sig.ltp}`;
+        document.getElementById('ct-empty-state').classList.add('hidden');
+        document.getElementById('ct-active-body').classList.remove('hidden');
+        document.getElementById('ct-entry').textContent = `₹${sig.entry}`;
+        document.getElementById('ct-target').textContent = `₹${sig.target}`;
+        document.getElementById('ct-sl').textContent = `₹${sig.sl}`;
+        document.getElementById('ct-lots').textContent = `${pos.lots} Lots`;
+        document.getElementById('ct-qty').textContent = `${pos.qty} Qty`;
+      } else {
+        document.getElementById('ct-title').textContent = 'Waiting for Live Market Signal';
+        document.getElementById('ct-ltp').textContent = '--';
+        document.getElementById('ct-empty-state').classList.remove('hidden');
+        document.getElementById('ct-active-body').classList.add('hidden');
+      }
+
+      const histList = document.getElementById('client-history-list');
+      if (!client.history || client.history.length === 0) {
+        histList.innerHTML = `<div class="text-slate-500 py-3">No closed trades recorded yet.</div>`;
+      } else {
+        histList.innerHTML = client.history.map(h => `
+          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="font-extrabold text-slate-900">${h.trade}</span>
+              <span class="text-slate-500 ml-2">${h.date} • ${h.lots} Lots (${h.qty} Qty) • Entry ₹${h.entry} → Exit ₹${h.exit}</span>
+            </div>
+            <div class="mono font-extrabold ${h.pnl >= 0 ? 'text-emerald-700' : 'text-rose-600'}">
+              ${h.pnl >= 0 ? '+' : ''}${formatINR(h.pnl)} (${h.outcome})
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function triggerClientWhatsAppPay() {
+      const client = state.clients.find(c => c.terminalId === currentLoggedClientId);
+      if (!client) return;
+      const due = Math.max(0, (Number(client.packageTotal) || 0) - (Number(client.packagePaid) || 0));
+
+      if (!state.paymentRequests.some(r => r.terminalId === client.terminalId)) {
+        state.paymentRequests.push({
+          terminalId: client.terminalId,
+          requestedAt: getISTInfo().timeStr
+        });
+        saveState();
+      }
+
+      document.getElementById('lock-pay-confirmation').classList.remove('hidden');
+      const msg =
+`Hello Share Market Analyzer,
+I want to complete my payment to unlock my F&O Terminal.
+Client Name: ${client.fullName}
+Mobile: ${client.mobile}
+Package: ${client.packageName}
+Balance Due: ${formatINR(due > 0 ? due : 5500)}
+Please confirm Payment Done.`;
+
+      window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    }
+
+    /* ==================== LIVE IST CLOCK & AUTO-LOCK MONITOR ==================== */
+    function startISTClockLoop() {
+      setInterval(() => {
+        const { timeStr, isAfter4PM } = getISTInfo();
+        const clockEl = document.getElementById('ist-live-clock');
+        const pillEl = document.getElementById('lock-status-pill');
+        if (clockEl) clockEl.textContent = timeStr;
+        if (pillEl) {
+          pillEl.textContent = isAfter4PM
+            ? 'After 4:00 PM IST: Partial-Pay Clients Locked'
+            : 'Pre-4:00 PM IST: Today-Approved Partial Clients Active';
+        }
+        if (currentLoggedClientId) {
+          renderClientView();
+        }
+      }, 1000);
+    }
+
+    /* ==================== INITIALIZATION ==================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      startISTClockLoop();
+
+      // Check URL query (?id=MOBILE) to prefill login
+      const params = new URLSearchParams(window.location.search);
+      const idParam = params.get('id');
+      if (idParam) {
+        document.getElementById('login-mobile').value = idParam.replace(/\D/g, '').slice(0, 10);
+      }
+
+      renderClientView();
+
+      // 1-Second Smooth Dark-to-Light Dissolve
+      setTimeout(() => {
+        const splash = document.getElementById('intro-splash');
+        if (splash) {
+          splash.classList.add('dissolve-out');
+          setTimeout(() => splash.remove(), 700);
+        }
+      }, 1000);
+    });
+  </script>
+</body>
+</html>
