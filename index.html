@@ -26,8 +26,6 @@
     .mono {
       font-family: 'JetBrains Mono', monospace;
     }
-
-    /* 1-Second Smooth Dark-to-Light Dissolve Intro */
     #intro-splash {
       position: fixed;
       inset: 0;
@@ -55,8 +53,6 @@
       transform-origin: bottom;
       animation: candlePulse 0.9s ease-in-out infinite;
     }
-
-    /* Spacious Scrollable Modals */
     .spacious-modal-backdrop {
       position: fixed;
       inset: 0;
@@ -73,8 +69,6 @@
     .spacious-modal-backdrop.active {
       display: flex;
     }
-
-    /* Unfrozen Top Header */
     header.top-nav {
       position: relative;
       width: 100%;
@@ -107,12 +101,14 @@
           SMA
         </div>
         <div>
-          <div class="font-extrabold text-slate-900 text-base sm:text-lg leading-tight">Share Market Analyzer</div>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-slate-900 text-base sm:text-lg leading-tight">Share Market Analyzer</span>
+            <span id="live-api-pill" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800">CONNECTING FEED...</span>
+          </div>
           <div class="text-xs font-medium text-slate-500">Institutional F&O Terminal • NSE & BSE</div>
         </div>
       </div>
 
-      <!-- Navigation Controls (Hidden when Client is locked into their own terminal session) -->
       <div id="global-nav-controls" class="flex flex-wrap items-center gap-2">
         <button id="btn-tab-client" type="button" onclick="switchToClientPortal()" class="px-3.5 py-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 transition">
           Client Portal
@@ -127,7 +123,6 @@
         </button>
       </div>
 
-      <!-- Active Client Session Badge (Visible only when Client logs in) -->
       <div id="client-session-controls" class="hidden items-center gap-2.5">
         <span id="header-client-identity" class="text-xs font-bold text-slate-700 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200"></span>
         <button type="button" onclick="logoutClientSession()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100">
@@ -140,7 +135,6 @@
   <!-- ==================== ADMIN PORTAL VIEW ==================== -->
   <main id="admin-view" class="hidden max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
 
-    <!-- Top Admin Action & Live IST Clock Bar -->
     <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
       <div>
         <div class="flex flex-wrap items-center gap-2">
@@ -149,6 +143,7 @@
           <span id="lock-status-pill" class="text-xs font-bold px-2.5 py-1 rounded-md bg-slate-100 text-slate-700">4:00 PM Partial-Pay Auto-Lock Active</span>
         </div>
         <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-2">F&O Market Scanner & Trade Execution Desk</h2>
+        <p id="api-debug-line" class="text-xs text-slate-500 mt-0.5">Checking Angel One SmartAPI connection...</p>
       </div>
 
       <div class="flex flex-wrap items-center gap-2.5">
@@ -168,8 +163,8 @@
     <section class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-sm">
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
-          <h3 class="text-base font-extrabold text-slate-900">Best Market of the Day — Index Momentum Scanner</h3>
-          <p class="text-xs text-slate-500 mt-0.5">Select the strongest index setup to broadcast capital-matched strikes to active clients.</p>
+          <h3 class="text-base font-extrabold text-slate-900">Best Market of the Day — Live Index Momentum Scanner</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Real-time NSE/BSE spot levels synced via Angel One SmartAPI.</p>
         </div>
         <button type="button" onclick="autoSelectBestMarket()" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100">
           Auto-Pick Best Momentum Index
@@ -179,7 +174,7 @@
       <div id="indices-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
     </section>
 
-    <!-- Live Trade Signal Publisher & Settlement Controls -->
+    <!-- Live Trade Signal Publisher -->
     <section class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-sm">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div>
@@ -252,7 +247,7 @@
   <!-- ==================== CLIENT PORTAL VIEW ==================== -->
   <main id="client-view" class="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6">
 
-    <!-- Client Login Screen (Shown when no client is logged in) -->
+    <!-- Client Login Screen -->
     <section id="client-login-screen" class="max-w-md mx-auto bg-white border border-slate-200 rounded-2xl p-6 sm:p-7 shadow-sm">
       <div class="text-center mb-5">
         <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">CLIENT EXECUTION PORTAL</span>
@@ -284,7 +279,7 @@
       </div>
     </section>
 
-    <!-- Client Payment / Trial Expiry Lock Screen -->
+    <!-- Client Lock Screen -->
     <section id="client-lock-screen" class="hidden max-w-lg mx-auto bg-white border-2 border-rose-200 rounded-2xl p-6 sm:p-8 shadow-md text-center">
       <div class="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto text-2xl font-extrabold border border-rose-200">
         🔒
@@ -333,7 +328,6 @@
     <!-- Active Client Dashboard -->
     <div id="client-active-dashboard" class="hidden space-y-5">
 
-      <!-- Package & Market Hours Banner -->
       <div class="bg-slate-900 text-white rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
         <div>
           <div class="flex flex-wrap items-center gap-2">
@@ -348,7 +342,6 @@
         </div>
       </div>
 
-      <!-- Top Capital & Live Position Overview Bar -->
       <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
           <div class="text-xs font-bold text-slate-500">Total Capital</div>
@@ -375,7 +368,6 @@
         </div>
       </section>
 
-      <!-- Active Trade Signal Card -->
       <section class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
           <div>
@@ -425,7 +417,6 @@
         </div>
       </section>
 
-      <!-- Client Personal Trade History -->
       <section class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm">
         <h3 class="text-base font-extrabold text-slate-900 mb-3">Your Closed Trade History</h3>
         <div id="client-history-list" class="space-y-2.5 text-xs"></div>
@@ -493,7 +484,6 @@
           </div>
         </div>
 
-        <!-- 3 Access Status Tiers -->
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1.5">Access Status Tier *</label>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -521,7 +511,6 @@
           </div>
         </div>
 
-        <!-- Package & Payment Details -->
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
           <div class="text-xs font-extrabold text-slate-800">Package & Installment Tracking</div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -567,7 +556,6 @@
         </button>
       </form>
 
-      <!-- Generated Credentials Box -->
       <div id="generated-credentials-box" class="hidden mt-5 p-4 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2.5">
         <div class="text-xs font-extrabold text-emerald-800">Client Portal Ready — Share via WhatsApp</div>
         <pre id="generated-share-text" class="text-xs font-semibold text-slate-800 whitespace-pre-wrap bg-white p-3 rounded-lg border border-emerald-200"></pre>
@@ -594,7 +582,6 @@
         <button type="button" onclick="closeModal('modal-center-menu')" class="text-slate-400 hover:text-slate-700 font-extrabold text-lg">✕</button>
       </div>
 
-      <!-- Primary Category Buttons -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50">
           <div class="text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-2.5">Active Clients</div>
@@ -616,13 +603,12 @@
         </div>
       </div>
 
-      <!-- Dynamic List Content -->
       <div id="menu-section-content" class="space-y-3"></div>
     </div>
   </div>
 
   <script>
-    const ADMIN_PASS = 'Sam@1234';
+    const ADMIN_PASS = 'Sam@4879';
     const ADMIN_WHATSAPP = '918356079521';
     const STORAGE_KEY = 'sma_live_production_v1';
 
@@ -646,6 +632,45 @@
     let activeMenuTab = 'paid';
     let lastGeneratedInviteText = '';
 
+    /* ==================== LIVE ANGEL ONE SMARTAPI SYNC ==================== */
+    async function pollLiveAngelFeed() {
+      const pill = document.getElementById('live-api-pill');
+      const debugLine = document.getElementById('api-debug-line');
+      try {
+        const res = await fetch('/api/market', { cache: 'no-store' });
+        const data = await res.json();
+        if (data.connected && data.indices) {
+          for (const [name, live] of Object.entries(data.indices)) {
+            if (INDICES[name] && live.spot > 0) {
+              INDICES[name].spot = live.spot;
+              INDICES[name].changePct = live.changePct;
+            }
+          }
+          if (pill) {
+            pill.textContent = 'LIVE FEED: CONNECTED';
+            pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800';
+          }
+          if (debugLine) {
+            debugLine.textContent = `Angel One SmartAPI Live • Last Sync: ${getISTInfo().timeStr}`;
+          }
+          if (isAdminAuthenticated) renderIndicesGrid();
+        } else {
+          if (pill) {
+            pill.textContent = 'FEED STANDBY';
+            pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800';
+          }
+          if (debugLine && data.error) {
+            debugLine.textContent = `SmartAPI Notice: ${data.error}`;
+          }
+        }
+      } catch (e) {
+        if (pill) {
+          pill.textContent = 'LOCAL MODE';
+          pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-200 text-slate-700';
+        }
+      }
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -658,17 +683,13 @@
             paymentRequests: Array.isArray(parsed.paymentRequests) ? parsed.paymentRequests : []
           };
         }
-      } catch (e) {
-        console.warn('State reset to clean production defaults.');
-      }
+      } catch (e) {}
     }
 
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        console.error('Storage error:', e);
-      }
+      } catch (e) {}
     }
 
     function getISTInfo() {
@@ -723,7 +744,6 @@
         };
       }
 
-      // Paid client logic: check partial payment vs 100% paid
       const total = Number(client.packageTotal) || 0;
       const paid = Number(client.packagePaid) || 0;
       const isPartial = paid < total;
@@ -797,7 +817,6 @@
       return { capital, invested, cashLeft, currentValue, livePnl, realizedPnl, totalPnl, lots, qty, lotSize, netValue };
     }
 
-    /* ==================== NAVIGATION & AUTH ==================== */
     function switchToClientPortal() {
       document.getElementById('admin-view').classList.add('hidden');
       document.getElementById('client-view').classList.remove('hidden');
@@ -854,7 +873,6 @@
       el.classList.remove('active');
     }
 
-    /* ==================== ADMIN PORTAL LOGIC ==================== */
     function renderAdminView() {
       document.getElementById('total-clients-count').textContent = state.clients.length;
       updatePendingBadge();
@@ -877,13 +895,15 @@
       const grid = document.getElementById('indices-grid');
       grid.innerHTML = Object.entries(INDICES).map(([name, info]) => {
         const isSelected = state.selectedIndex === name;
+        const pctColor = info.changePct >= 0 ? 'text-emerald-700' : 'text-rose-600';
+        const pctSign = info.changePct >= 0 ? '+' : '';
         return `
           <div onclick="selectAdminIndex('${name}')" class="cursor-pointer rounded-xl p-3.5 border transition ${isSelected ? 'border-emerald-600 bg-emerald-50/70 ring-2 ring-emerald-500/20' : 'border-slate-200 bg-slate-50 hover:bg-white'}">
             <div class="flex items-center justify-between">
               <span class="text-xs font-extrabold text-slate-900">${name}</span>
-              <span class="text-[11px] font-bold text-emerald-700">+${info.changePct}%</span>
+              <span class="text-[11px] font-bold ${pctColor}">${pctSign}${info.changePct}%</span>
             </div>
-            <div class="mono text-base font-extrabold text-slate-900 mt-1.5">${info.spot.toLocaleString('en-IN')}</div>
+            <div class="mono text-base font-extrabold text-slate-900 mt-1.5">${Number(info.spot).toLocaleString('en-IN')}</div>
             <div class="text-[11px] font-semibold text-slate-500 mt-1">Lot Size: ${info.lotSize} Qty</div>
           </div>
         `;
@@ -900,10 +920,10 @@
 
     function autoSelectBestMarket() {
       let bestName = 'BANK NIFTY';
-      let maxPct = -999;
+      let maxAbs = -1;
       for (const [name, info] of Object.entries(INDICES)) {
-        if (info.changePct > maxPct) {
-          maxPct = info.changePct;
+        if (Math.abs(info.changePct) > maxAbs) {
+          maxAbs = Math.abs(info.changePct);
           bestName = name;
         }
       }
@@ -914,7 +934,10 @@
       const idx = document.getElementById('sig-index').value;
       const info = INDICES[idx];
       if (!info) return;
-      document.getElementById('sig-strike').value = info.defaultStrike;
+      const step = idx === 'BANK NIFTY' || idx === 'SENSEX' ? 100 : 50;
+      const atm = Math.round(info.spot / step) * step;
+      const dir = info.changePct >= 0 ? 'CE' : 'PE';
+      document.getElementById('sig-strike').value = `${atm} ${dir}`;
       document.getElementById('sig-entry').value = info.entry;
       document.getElementById('sig-target').value = info.target;
       document.getElementById('sig-sl').value = info.sl;
@@ -1022,7 +1045,6 @@
       if (currentLoggedClientId) renderClientView();
     }
 
-    /* ==================== CLIENT ONBOARDING & EDIT ==================== */
     function openCreateClientModal(existingClient = null) {
       const errBox = document.getElementById('create-client-error');
       errBox.classList.add('hidden');
@@ -1039,8 +1061,7 @@
         document.getElementById('inp-pkg-total').value = existingClient.packageTotal ?? 25500;
         document.getElementById('inp-pkg-paid').value = existingClient.packagePaid ?? 5500;
         document.getElementById('inp-due-days').value = existingClient.dueDays || 7;
-        const radios = document.querySelectorAll('input[name="accessStatus"]');
-        radios.forEach(r => r.checked = (r.value === existingClient.accessStatus));
+        document.querySelectorAll('input[name="accessStatus"]').forEach(r => r.checked = (r.value === existingClient.accessStatus));
       } else {
         document.getElementById('client-modal-heading').textContent = 'Create New Client ID';
         document.getElementById('edit-terminal-id').value = '';
@@ -1081,23 +1102,8 @@
       const packagePaid = Number(document.getElementById('inp-pkg-paid').value) || 0;
       const dueDays = Number(document.getElementById('inp-due-days').value) || 7;
 
-      if (!fullName) {
-        errBox.textContent = 'Please enter the client full name.';
-        errBox.classList.remove('hidden');
-        return;
-      }
-      if (mobile.length !== 10) {
-        errBox.textContent = 'Mobile number must be exactly 10 numeric digits.';
-        errBox.classList.remove('hidden');
-        return;
-      }
-      if (!capital || capital <= 0) {
-        errBox.textContent = 'Please enter valid trading capital.';
-        errBox.classList.remove('hidden');
-        return;
-      }
-      if (!password) {
-        errBox.textContent = 'Please set a client password.';
+      if (!fullName || mobile.length !== 10 || !capital || capital <= 0 || !password) {
+        errBox.textContent = 'Please fill all fields correctly (10-digit mobile number required).';
         errBox.classList.remove('hidden');
         return;
       }
@@ -1159,7 +1165,6 @@ Plan: ${packageName} (${tierLabel})`;
       alert('Portal link and credentials copied to clipboard!');
     }
 
-    /* ==================== CENTERED THREE-DOTS COMMAND MENU ==================== */
     function openCenterCommandMenu() {
       openModal('modal-center-menu');
       selectMenuSection(activeMenuTab);
@@ -1179,22 +1184,16 @@ Plan: ${packageName} (${tierLabel})`;
       ['paid', 'trial', 'payments'].forEach(t => {
         const btn = document.getElementById('menu-btn-' + t);
         if (!btn) return;
-        if (t === tab) {
-          btn.className = 'w-full py-2.5 px-3 rounded-xl text-xs font-extrabold bg-emerald-600 text-white shadow-sm';
-        } else {
-          btn.className = 'w-full py-2.5 px-3 rounded-xl text-xs font-extrabold bg-white text-slate-800 border border-slate-300 hover:bg-slate-100';
-        }
+        btn.className = t === tab
+          ? 'w-full py-2.5 px-3 rounded-xl text-xs font-extrabold bg-emerald-600 text-white shadow-sm'
+          : 'w-full py-2.5 px-3 rounded-xl text-xs font-extrabold bg-white text-slate-800 border border-slate-300 hover:bg-slate-100';
       });
 
       const container = document.getElementById('menu-section-content');
       let list = tab === 'paid' ? paidClients : tab === 'trial' ? trialClients : paymentQueue;
 
       if (list.length === 0) {
-        container.innerHTML = `
-          <div class="p-8 text-center border border-dashed border-slate-300 rounded-2xl text-xs font-semibold text-slate-500">
-            No clients found in this category yet. Click "+ Create New Client ID" to add a client.
-          </div>
-        `;
+        container.innerHTML = `<div class="p-8 text-center border border-dashed border-slate-300 rounded-2xl text-xs font-semibold text-slate-500">No clients found in this category yet.</div>`;
         return;
       }
 
@@ -1221,9 +1220,8 @@ Plan: ${packageName} (${tierLabel})`;
                   Package: <strong>${client.packageName}</strong> (Paid ${formatINR(client.packagePaid)} / ${formatINR(client.packageTotal)} • Due: <strong class="text-rose-600">${formatINR(due)}</strong> in ${client.dueDays}d)
                 </div>
               </div>
-
               <div class="text-right">
-                <div class="text-[11px] font-semibold text-slate-500">Client Live / Realized P&L</div>
+                <div class="text-[11px] font-semibold text-slate-500">Client P&L</div>
                 <div class="mono text-sm font-extrabold ${pos.totalPnl >= 0 ? 'text-emerald-700' : 'text-rose-600'}">
                   ${access.unlocked ? (pos.totalPnl >= 0 ? '+' : '') + formatINR(pos.totalPnl) : '--'}
                 </div>
@@ -1231,21 +1229,11 @@ Plan: ${packageName} (${tierLabel})`;
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
-              <div class="text-slate-600 font-semibold">
-                ${access.unlocked && state.activeSignal ? `Active Trade: <strong>${state.activeSignal.index} ${state.activeSignal.strike}</strong> (${pos.lots} Lots / ${pos.qty} Qty)` : 'Password: <span class="mono font-bold">' + client.password + '</span>'}
-              </div>
+              <div class="text-slate-600 font-semibold">Password: <span class="mono font-bold">${client.password}</span></div>
               <div class="flex flex-wrap items-center gap-2">
-                ${(!access.unlocked || due > 0) ? `
-                  <button type="button" onclick="confirmPaymentDone('${client.terminalId}')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-600 text-white hover:bg-emerald-700">
-                    Payment Done
-                  </button>
-                ` : ''}
-                <button type="button" onclick="editClientById('${client.terminalId}')" class="px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-800 hover:bg-slate-50">
-                  Edit
-                </button>
-                <button type="button" onclick="deleteClientById('${client.terminalId}')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100">
-                  Remove
-                </button>
+                ${(!access.unlocked || due > 0) ? `<button type="button" onclick="confirmPaymentDone('${client.terminalId}')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-600 text-white hover:bg-emerald-700">Payment Done</button>` : ''}
+                <button type="button" onclick="editClientById('${client.terminalId}')" class="px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-800 hover:bg-slate-50">Edit</button>
+                <button type="button" onclick="deleteClientById('${client.terminalId}')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100">Remove</button>
               </div>
             </div>
           </div>
@@ -1290,7 +1278,6 @@ Plan: ${packageName} (${tierLabel})`;
       selectMenuSection(activeMenuTab);
     }
 
-    /* ==================== CLIENT PORTAL LOGIC ==================== */
     function handleClientLogin() {
       const mobile = document.getElementById('login-mobile').value.replace(/\D/g, '').slice(0, 10);
       const pass = document.getElementById('login-password').value.trim();
@@ -1299,7 +1286,7 @@ Plan: ${packageName} (${tierLabel})`;
 
       const matched = state.clients.find(c => c.mobile === mobile && c.password === pass);
       if (!matched) {
-        errEl.textContent = 'Invalid 10-digit mobile number or password. Contact Share Market Analyzer (+91 83560 79521) if you need credentials.';
+        errEl.textContent = 'Invalid 10-digit mobile number or password.';
         errEl.classList.remove('hidden');
         return;
       }
@@ -1310,7 +1297,6 @@ Plan: ${packageName} (${tierLabel})`;
       sessionBar.classList.remove('hidden');
       sessionBar.classList.add('flex');
       document.getElementById('header-client-identity').textContent = `${matched.fullName} (${matched.mobile})`;
-
       renderClientView();
     }
 
@@ -1448,7 +1434,6 @@ Please confirm Payment Done.`;
       window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
     }
 
-    /* ==================== LIVE IST CLOCK & AUTO-LOCK MONITOR ==================== */
     function startISTClockLoop() {
       setInterval(() => {
         const { timeStr, isAfter4PM } = getISTInfo();
@@ -1460,18 +1445,16 @@ Please confirm Payment Done.`;
             ? 'After 4:00 PM IST: Partial-Pay Clients Locked'
             : 'Pre-4:00 PM IST: Today-Approved Partial Clients Active';
         }
-        if (currentLoggedClientId) {
-          renderClientView();
-        }
+        if (currentLoggedClientId) renderClientView();
       }, 1000);
     }
 
-    /* ==================== INITIALIZATION ==================== */
     window.addEventListener('DOMContentLoaded', () => {
       loadState();
       startISTClockLoop();
+      pollLiveAngelFeed();
+      setInterval(pollLiveAngelFeed, 3500);
 
-      // Check URL query (?id=MOBILE) to prefill login
       const params = new URLSearchParams(window.location.search);
       const idParam = params.get('id');
       if (idParam) {
@@ -1480,7 +1463,6 @@ Please confirm Payment Done.`;
 
       renderClientView();
 
-      // 1-Second Smooth Dark-to-Light Dissolve
       setTimeout(() => {
         const splash = document.getElementById('intro-splash');
         if (splash) {
