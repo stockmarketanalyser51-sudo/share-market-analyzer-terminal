@@ -89,7 +89,7 @@
               CONNECTING...
             </span>
           </div>
-          <p class="text-xs text-slate-500">Institutional F&O Terminal • 100% Auto SmartAPI Feed</p>
+          <p class="text-xs text-slate-500">Institutional F&O Terminal • Cloud Synced SmartAPI</p>
         </div>
       </div>
 
@@ -152,16 +152,15 @@
         </form>
 
         <div class="mt-6 pt-5 border-t border-slate-100 text-center">
-          <p class="text-xs text-slate-500 mb-2">Need an F&O terminal ID or subscription renewal?</p>
-          <a href="https://wa.me/918356079521?text=Hello%20Share%20Market%20Analyzer%2C%20I%20want%20to%20activate%20my%20F%26O%20Terminal%20account." target="_blank" class="inline-flex items-center gap-2 text-xs font-bold text-emerald-700 hover:underline">
-            Contact Desk on WhatsApp (+91 83560 79521) →
+          <p class="text-xs text-slate-500 mb-2">First time logging in on a new phone? Open your WhatsApp Invite Link once to sync your ID, or contact our desk:</p>
+          <a href="https://wa.me/918356079521?text=Hello%20Share%20Market%20Analyzer%2C%20please%20send%20my%20F%26O%20Terminal%20activation%20link." target="_blank" class="inline-flex items-center gap-2 text-xs font-bold text-emerald-700 hover:underline">
+            Request Activation Link on WhatsApp (+91 83560 79521) →
           </a>
         </div>
       </div>
 
       <!-- Authenticated Client Dashboard -->
       <div id="clientDashboard" class="hidden space-y-6">
-        <!-- Client Header & Package Status -->
         <div class="card-surface p-5 sm:p-6">
           <div class="flex flex-wrap items-start justify-between gap-4">
             <div>
@@ -180,7 +179,6 @@
             </button>
           </div>
 
-          <!-- Package Validity & Payment Progress -->
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-5 border-t border-slate-100">
             <div class="p-3 rounded-xl bg-slate-50">
               <div class="text-[11px] font-semibold text-slate-500">Allocated Capital</div>
@@ -200,7 +198,6 @@
             </div>
           </div>
 
-          <!-- Due Payment / Renewal Notice -->
           <div id="cDueBanner" class="hidden mt-4 p-4 rounded-xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-3">
             <div>
               <div id="cDueTitle" class="text-xs font-extrabold text-amber-900">Partial Payment Window Active</div>
@@ -290,7 +287,6 @@
 
     <!-- ==================== ADMIN VIEW ==================== -->
     <section id="adminView" class="hidden space-y-6">
-      <!-- Admin Header & Live Clock -->
       <div class="card-surface p-5 sm:p-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -335,7 +331,7 @@
         <div class="flex items-center justify-between">
           <div>
             <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Publish Automatic Trade Signal to All Active Clients</h3>
-            <p class="text-xs text-slate-500">Once published, Option LTP & Target/SL settlement run 100% automatically via SmartAPI.</p>
+            <p class="text-xs text-slate-500">Cloud-synced to all client phones automatically with live Option LTP & auto Target/SL.</p>
           </div>
           <span id="adminActiveTradePill" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">NO LIVE SIGNAL</span>
         </div>
@@ -377,7 +373,7 @@
 
           <div class="sm:col-span-2 lg:col-span-3 flex flex-wrap items-center gap-3 pt-1">
             <button type="submit" class="btn-emerald px-6 py-3 text-sm">
-              Publish Auto-Tracked Signal to Clients
+              Publish Auto-Tracked Signal to All Clients
             </button>
             <button type="button" onclick="clearLiveSignalOnly()" class="px-4 py-3 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">
               Cancel Active Signal
@@ -441,7 +437,7 @@
     <div class="bg-white rounded-2xl max-w-xl w-full p-6 sm:p-8 shadow-2xl space-y-5">
       <div class="flex items-center justify-between border-b border-slate-100 pb-4">
         <div>
-          <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">CLIENT ONBOARDING</span>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">CROSS-DEVICE CLIENT ONBOARDING</span>
           <h3 class="text-xl font-extrabold text-slate-900">Create New Client Terminal ID</h3>
         </div>
         <button onclick="closeModal('createClientModal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">&times;</button>
@@ -455,7 +451,7 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1.5">Mobile Number (10 Digits)</label>
-            <input id="ncPhone" type="tel" maxlength="10" placeholder="e.g. 9876543210" class="input-field font-mono-num" required />
+            <input id="ncPhone" type="tel" maxlength="10" placeholder="e.g. 7887224869" class="input-field font-mono-num" required />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1.5">Assign Login Password</label>
@@ -495,16 +491,16 @@
 
         <div class="flex flex-wrap justify-end gap-3 pt-2">
           <button type="button" onclick="closeModal('createClientModal')" class="px-4 py-3 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
-          <button type="submit" class="btn-emerald px-6 py-3 text-xs sm:text-sm">Create ID & Generate WhatsApp Invite</button>
+          <button type="submit" class="btn-emerald px-6 py-3 text-xs sm:text-sm">Create ID & Generate Magic Login Link</button>
         </div>
       </form>
 
       <!-- Generated WhatsApp Credentials Box -->
       <div id="ncGeneratedBox" class="hidden p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-3">
-        <div class="text-xs font-extrabold text-emerald-900">Client Terminal ID Created Successfully!</div>
+        <div class="text-xs font-extrabold text-emerald-900">Smart Cross-Device Login Link Ready!</div>
         <pre id="ncInvitePreview" class="text-xs text-slate-800 whitespace-pre-wrap bg-white p-3 rounded-xl border border-emerald-100 font-sans"></pre>
         <div class="flex flex-wrap gap-2">
-          <a id="ncWhatsappShareBtn" href="#" target="_blank" class="btn-emerald px-4 py-2.5 text-xs">Send Credentials on WhatsApp</a>
+          <a id="ncWhatsappShareBtn" href="#" target="_blank" class="btn-emerald px-4 py-2.5 text-xs">Send Magic Link on WhatsApp</a>
           <button onclick="copyInviteText()" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700">Copy Message</button>
         </div>
       </div>
@@ -517,7 +513,7 @@
       <div class="flex items-center justify-between border-b border-slate-100 pb-4">
         <div>
           <h3 class="text-xl font-extrabold text-slate-900">Registered Clients & Payment Approvals</h3>
-          <p class="text-xs text-slate-500">Approve partial/final payments, activate 30 market days, or suspend overdue IDs.</p>
+          <p class="text-xs text-slate-500">After updating any status, tap "Send Sync Link" so it updates on the client's phone immediately.</p>
         </div>
         <button onclick="closeModal('manageClientsModal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">&times;</button>
       </div>
@@ -528,7 +524,7 @@
 
   <script>
     const ADMIN_PASSCODE = 'Sam@4879';
-    const STORAGE_KEY = 'sma_terminal_v3_auto';
+    const STORAGE_KEY = 'sma_terminal_v4_cloud';
 
     const INDEX_SPECS = {
       'NIFTY 50':     { lot: 75,  step: 50,  ltp: 24380, changePct: 0.92 },
@@ -558,6 +554,95 @@
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    // ==================== MAGIC INVITE LINK ENCODER / DECODER ====================
+    function encodeClientToken(clientObj) {
+      const json = JSON.stringify(clientObj);
+      return btoa(encodeURIComponent(json));
+    }
+
+    function decodeClientToken(token) {
+      try {
+        const json = decodeURIComponent(atob(token));
+        return JSON.parse(json);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function buildClientMagicUrl(clientObj) {
+      const token = encodeClientToken(clientObj);
+      return `${window.location.origin}/?c=${encodeURIComponent(token)}`;
+    }
+
+    function buildInviteMessage(clientObj) {
+      const due = Math.max(0, clientObj.totalFee - clientObj.paidAmount);
+      const magicUrl = buildClientMagicUrl(clientObj);
+      return `Welcome to Share Market Analyzer F&O Terminal!
+
+Client Name: ${clientObj.name}
+Direct Terminal Link (Tap to Activate):
+${magicUrl}
+
+Manual Login Credentials:
+Mobile: ${clientObj.phone}
+Password: ${clientObj.password}
+
+Capital Allocated: ₹${clientObj.capital.toLocaleString('en-IN')}
+Package Validity: 30 Market Days (100% Profit Yours)
+Paid: ₹${clientObj.paidAmount.toLocaleString('en-IN')} | Balance Due: ₹${due.toLocaleString('en-IN')}
+
+Tap the link above once to sync your ID on your phone and view live auto-tracked F&O trades.`;
+    }
+
+    function checkMagicUrlActivation() {
+      const params = new URLSearchParams(window.location.search);
+      const token = params.get('c');
+      if (!token) return;
+
+      const clientObj = decodeClientToken(token);
+      if (!clientObj || !clientObj.phone) return;
+
+      const idx = state.clients.findIndex((c) => c.phone === clientObj.phone);
+      if (idx >= 0) state.clients[idx] = clientObj;
+      else state.clients.unshift(clientObj);
+
+      saveState();
+      loggedInClientPhone = clientObj.phone;
+      sessionStorage.setItem('sma_client_phone', clientObj.phone);
+
+      // Clean URL bar after syncing client into device storage
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+
+    // ==================== CLOUD SIGNAL SYNC (ADMIN <-> ALL CLIENTS) ====================
+    async function pushCloudSignalState() {
+      if (!isAdminUnlocked) return;
+      try {
+        await fetch('/api/signal', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            passcode: ADMIN_PASSCODE,
+            activeSignal: state.activeSignal,
+            history: state.history
+          })
+        });
+      } catch (e) {}
+    }
+
+    async function pullCloudSignalState() {
+      try {
+        const res = await fetch('/api/signal', { cache: 'no-store' });
+        const cloud = await res.json();
+        if (!cloud) return;
+        if (!isAdminUnlocked) {
+          state.activeSignal = cloud.activeSignal || null;
+          if (Array.isArray(cloud.history)) state.history = cloud.history;
+          saveState();
+        }
+      } catch (e) {}
     }
 
     function getIstDateInfo() {
@@ -606,6 +691,8 @@
 
     // ==================== LIVE SMARTAPI POLLING (INDEX + OPTION) ====================
     async function pollLiveMarket() {
+      await pullCloudSignalState();
+
       const badge = document.getElementById('liveFeedBadge');
       const notice = document.getElementById('feedNoticeText');
       try {
@@ -628,9 +715,8 @@
 
           badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800';
           badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-ping"></span>LIVE FEED: CONNECTED';
-          if (notice) notice.textContent = '100% Automatic SmartAPI feed active — Indices & Option LTP syncing live.';
+          if (notice) notice.textContent = '100% Automatic SmartAPI feed active — Indices & Option LTP syncing live across all devices.';
 
-          // Auto-update Option Strike LTP & Auto-Settle Target/SL
           if (state.activeSignal && data.option && data.option.ltp > 0) {
             const liveOptLtp = Number(data.option.ltp);
             state.activeSignal.ltp = liveOptLtp;
@@ -644,7 +730,7 @@
               symLabel.textContent = `${data.option.exchange}: ${data.option.tradingsymbol}`;
             }
 
-            if (!autoSettleLock) {
+            if (isAdminUnlocked && !autoSettleLock) {
               if (liveOptLtp >= state.activeSignal.target) {
                 autoSettleLock = true;
                 bookTradeResult('TARGET HIT (AUTO)');
@@ -749,7 +835,7 @@
 
       const client = state.clients.find((c) => c.phone === phone && c.password === pass);
       if (!client) {
-        err.textContent = 'Invalid mobile number or terminal password. Contact Share Market Analyzer Desk if you need an ID.';
+        err.textContent = 'ID not synced on this phone yet or wrong password. Tap your WhatsApp Activation Link once to activate this device.';
         err.classList.remove('hidden');
         return;
       }
@@ -799,7 +885,7 @@
         dueBanner.classList.remove('hidden');
         document.getElementById('cDueTitle').textContent = access.allowed ? `Balance Due: ₹${due.toLocaleString('en-IN')}` : 'Terminal Signal Access Paused';
         document.getElementById('cDueDesc').textContent = access.reason;
-        const msg = encodeURIComponent(`Hello Share Market Analyzer, I am ${client.name} (${client.phone}). I have completed my payment of ₹${due.toLocaleString('en-IN')}. Please update my terminal validity.`);
+        const msg = encodeURIComponent(`Hello Share Market Analyzer, I am ${client.name} (${client.phone}). I have completed my payment of ₹${due.toLocaleString('en-IN')}. Please send my updated terminal sync link.`);
         document.getElementById('cPayWhatsappBtn').href = `https://wa.me/918356079521?text=${msg}`;
       } else {
         dueBanner.classList.add('hidden');
@@ -925,7 +1011,7 @@
       selectIndexForSignal(bestName);
     }
 
-    function publishTradeSignal(e) {
+    async function publishTradeSignal(e) {
       e.preventDefault();
       const index = document.getElementById('sigIndex').value;
       const strike = Number(document.getElementById('sigStrike').value);
@@ -947,6 +1033,7 @@
       };
       saveState();
       renderAdminSignalTracker();
+      await pushCloudSignalState();
       pollLiveMarket();
     }
 
@@ -964,7 +1051,7 @@
 
       const sig = state.activeSignal;
       const pts = (sig.ltp - sig.entry).toFixed(2);
-      pill.textContent = 'LIVE AUTO SIGNAL';
+      pill.textContent = 'LIVE CLOUD SIGNAL';
       pill.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
       box.classList.remove('hidden');
 
@@ -978,17 +1065,18 @@
       ptsEl.className = `text-lg font-extrabold font-mono-num ${pts >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
     }
 
-    function updateLiveLtp(val) {
+    async function updateLiveLtp(val) {
       if (!state.activeSignal) return;
       const num = Number(val);
       if (!isNaN(num) && num > 0) {
         state.activeSignal.ltp = num;
         saveState();
         renderAdminSignalTracker();
+        await pushCloudSignalState();
       }
     }
 
-    function bookTradeResult(outcome) {
+    async function bookTradeResult(outcome) {
       if (!state.activeSignal) return;
       const sig = state.activeSignal;
       const ist = getIstDateInfo();
@@ -1003,13 +1091,15 @@
       state.activeSignal = null;
       saveState();
       renderAdminSignalTracker();
+      await pushCloudSignalState();
       if (loggedInClientPhone) renderClientDashboard();
     }
 
-    function clearLiveSignalOnly() {
+    async function clearLiveSignalOnly() {
       state.activeSignal = null;
       saveState();
       renderAdminSignalTracker();
+      await pushCloudSignalState();
     }
 
     // ==================== CLIENT CREATION & PAYMENT APPROVALS ====================
@@ -1063,22 +1153,7 @@
       saveState();
       document.getElementById('adminClientCount').textContent = state.clients.length;
 
-      const due = Math.max(0, totalFee - paidAmount);
-      const portalUrl = window.location.origin;
-      lastInviteMessage =
-`Welcome to Share Market Analyzer F&O Terminal!
-
-Client Name: ${name}
-Portal Link: ${portalUrl}
-Login Mobile: ${phone}
-Password: ${password}
-
-Capital Allocated: ₹${capital.toLocaleString('en-IN')}
-Package Validity: 30 Market Days (100% Profit Yours)
-Paid: ₹${paidAmount.toLocaleString('en-IN')} | Balance Due: ₹${due.toLocaleString('en-IN')}
-
-Login now to view live auto-tracked F&O trades and your daily P&L.`;
-
+      lastInviteMessage = buildInviteMessage(clientObj);
       document.getElementById('ncInvitePreview').textContent = lastInviteMessage;
       document.getElementById('ncWhatsappShareBtn').href = `https://wa.me/91${phone}?text=${encodeURIComponent(lastInviteMessage)}`;
       document.getElementById('ncGeneratedBox').classList.remove('hidden');
@@ -1102,6 +1177,7 @@ Login now to view live auto-tracked F&O trades and your daily P&L.`;
 
       container.innerHTML = state.clients.map((c, idx) => {
         const due = Math.max(0, c.totalFee - c.paidAmount);
+        const syncMsg = encodeURIComponent(buildInviteMessage(c));
         return `
           <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50 space-y-3">
             <div class="flex flex-wrap items-start justify-between gap-2">
@@ -1116,6 +1192,9 @@ Login now to view live auto-tracked F&O trades and your daily P&L.`;
             </div>
 
             <div class="flex flex-wrap gap-2 pt-1">
+              <a href="https://wa.me/91${c.phone}?text=${syncMsg}" target="_blank" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold">
+                Send Magic Sync Link
+              </a>
               <button onclick="approveTodayPartial(${idx})" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">
                 Approve Today (Partial)
               </button>
@@ -1165,6 +1244,8 @@ Login now to view live auto-tracked F&O trades and your daily P&L.`;
     }
 
     // ==================== INITIALIZATION & CLOCK ====================
+    checkMagicUrlActivation();
+
     setInterval(() => {
       const clock = document.getElementById('istClock');
       if (clock) clock.textContent = getIstDateInfo().timeFormatted;
