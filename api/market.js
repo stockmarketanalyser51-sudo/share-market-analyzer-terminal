@@ -1,4 +1,4 @@
-// api/market.js — Angel One SmartAPI Live Market Bridge (Zero External Dependencies)
+// api/market.js — 100% Automatic Index + Option Strike Live Feed (Angel One SmartAPI)
 const crypto = require('crypto');
 
 let cachedSession = {
@@ -6,7 +6,8 @@ let cachedSession = {
   expiresAt: 0
 };
 
-// Base32 TOTP Generator (6-digit code every 30s)
+let optionTokenCache = {};
+
 function generateTOTP(secret) {
   const cleanSecret = (secret || '').replace(/\s+/g, '').toUpperCase();
   const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
@@ -23,73 +24,40 @@ function generateTOTP(secret) {
   const epoch = Math.floor(Date.now() / 1000 / 30);
   const timeBuf = Buffer.alloc(8);
   timeBuf.writeBigInt64BE(BigInt(epoch));
-
   const hmac = crypto.createHmac('sha1', key).update(timeBuf).digest();
   const offset = hmac[hmac.length - 1] & 0x0f;
-  const code = ((hmac.readUInt32BE(offset) & 0x7fffffff) % 1000000).toString().padStart(6, '0');
-  return code;
+  const code =
+    (((hmac[offset] & 0x7f) << 24) |
+      ((hmac[offset + 1] & 0xff) << 16) |
+      ((hmac[offset + 2] & 0xff) << 8) |
+      (hmac[offset + 3] & 0xff)) %
+    1000000;
+  return code.toString().padStart(6, '0');
 }
 
-async function getAngelJwtToken(apiKey, clientId, mpin, totpSecret) {
+async function getSmartApiSession() {
   if (cachedSession.jwtToken && Date.now() < cachedSession.expiresAt) {
     return cachedSession.jwtToken;
   }
 
-  const totp = generateTOTP(totpSecret);
-  const loginRes = await fetch('https://apiconnect.angelone.in/rest/auth/angelbroking/user/v1/loginByPassword', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      'X-UserType': 'USER',
-      'X-SourceID': 'WEB',
-      'X-ClientLocalIP': '127.0.0.1',
-      'X-ClientPublicIP': '127.0.0.1',
-      'X-MACAddress': '00:00:00:00:00:00',
-      'X-PrivateKey': apiKey
-    },
-    body: JSON.stringify({
-      clientcode: clientId,
-      password: mpin,
-      totp: totp
-    })
-  });
-
-  const loginData = await loginRes.json();
-  if (!loginData.status || !loginData.data?.jwtToken) {
-    throw new Error(loginData.message || 'Angel One Login Failed');
-  }
-
-  cachedSession.jwtToken = loginData.data.jwtToken;
-  cachedSession.expiresAt = Date.now() + (6 * 60 * 60 * 1000); // Cache 6 hours
-  return cachedSession.jwtToken;
-}
-
-module.exports = async function handler(req, res) {
-  res.setHeader('Cache-Control', 'no-store, max-age=0');
-
   const apiKey = process.env.ANGEL_API_KEY;
-  const clientId = process.env.ANGEL_CLIENT_ID;
-  const mpin = process.env.ANGEL_MPIN;
+  const clientCode = process.env.ANGEL_CLIENT_ID;
+  const password = process.env.ANGEL_MPIN;
   const totpSecret = process.env.ANGEL_TOTP_SECRET;
 
-  if (!apiKey || !clientId || !mpin || !totpSecret) {
-    return res.status(200).json({
-      connected: false,
-      error: 'Missing Vercel Environment Variables'
-    });
+  if (!apiKey || !clientCode || !password || !totpSecret) {
+    throw new Error('Missing Vercel Environment Variables');
   }
 
-  try {
-    const jwt = await getAngelJwtToken(apiKey, clientId, mpin, totpSecret);
+  const totp = generateTOTP(totpSecret);
 
-    // Fetch Live Index Spot Quotes via SmartAPI Market Data Quote API
-    const quoteRes = await fetch('https://apiconnect.angelone.in/rest/secure/angelbroking/market/v1/quote/', {
+  const loginRes = await fetch(
+    'https://apiconnect.angelone.in/rest/auth/angelbroking/user/v1/loginByPassword',
+    {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Accept': 'application/json',
-        'Authorization': `Bearer ${jwt}`,
+        Accept: 'application/json',
         'X-UserType': 'USER',
         'X-SourceID': 'WEB',
         'X-ClientLocalIP': '127.0.0.1',
@@ -98,21 +66,152 @@ module.exports = async function handler(req, res) {
         'X-PrivateKey': apiKey
       },
       body: JSON.stringify({
-        mode: 'FULL',
-        exchangeTokens: {
-          NSE: ['99926000', '99926009', '99926037', '99926074'],
-          BSE: ['99919000']
-        }
+        clientcode: clientCode,
+        password: password,
+        totp: totp
       })
-    });
+    }
+  );
 
-    const quoteData = await quoteRes.json();
-    if (!quoteData.status && quoteData.errorcode === 'AG8001') {
-      cachedSession.jwtToken = null;
-      return res.status(200).json({ connected: false, error: 'Session refreshed, retrying...' });
+  const loginData = await loginRes.json();
+  if (!loginData.status || !loginData.data || !loginData.data.jwtToken) {
+    throw new Error(loginData.message || 'SmartAPI Login Failed');
+  }
+
+  cachedSession = {
+    jwtToken: loginData.data.jwtToken,
+    expiresAt: Date.now() + 6 * 60 * 60 * 1000
+  };
+
+  return cachedSession.jwtToken;
+}
+
+async function resolveOptionContract(jwtToken, apiKey, indexName, strike, optType) {
+  const cacheKey = `${indexName}_${strike}_${optType}`;
+  if (optionTokenCache[cacheKey] && Date.now() < optionTokenCache[cacheKey].expiresAt) {
+    return optionTokenCache[cacheKey];
+  }
+
+  const symbolPrefixMap = {
+    'NIFTY 50': 'NIFTY',
+    'BANK NIFTY': 'BANKNIFTY',
+    'SENSEX': 'SENSEX',
+    'FINNIFTY': 'FINNIFTY',
+    'MIDCAP NIFTY': 'MIDCPNIFTY'
+  };
+
+  const prefix = symbolPrefixMap[indexName] || 'NIFTY';
+  const exchange = indexName === 'SENSEX' ? 'BFO' : 'NFO';
+  const searchScrip = `${prefix} ${strike} ${optType}`;
+
+  const searchRes = await fetch(
+    'https://apiconnect.angelone.in/rest/secure/angelbroking/order/v1/searchScrip',
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        Authorization: `Bearer ${jwtToken}`,
+        'X-UserType': 'USER',
+        'X-SourceID': 'WEB',
+        'X-ClientLocalIP': '127.0.0.1',
+        'X-ClientPublicIP': '127.0.0.1',
+        'X-MACAddress': '00:00:00:00:00:00',
+        'X-PrivateKey': apiKey
+      },
+      body: JSON.stringify({
+        exchange: exchange,
+        searchscrip: searchScrip
+      })
+    }
+  );
+
+  const searchData = await searchRes.json();
+  const list = Array.isArray(searchData.data) ? searchData.data : [];
+
+  const exactMatches = list.filter((item) => {
+    const sym = (item.tradingsymbol || '').toUpperCase();
+    return sym.startsWith(prefix) && sym.endsWith(`${strike}${optType}`);
+  });
+
+  if (exactMatches.length === 0) return null;
+
+  // Pick nearest expiry contract
+  exactMatches.sort((a, b) => (a.tradingsymbol || '').localeCompare(b.tradingsymbol || ''));
+  const chosen = exactMatches[0];
+
+  const resolved = {
+    exchange: exchange,
+    symboltoken: chosen.symboltoken,
+    tradingsymbol: chosen.tradingsymbol,
+    expiresAt: Date.now() + 30 * 60 * 1000
+  };
+
+  optionTokenCache[cacheKey] = resolved;
+  return resolved;
+}
+
+module.exports = async (req, res) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS');
+  if (req.method === 'OPTIONS') return res.status(200).end();
+
+  try {
+    const jwtToken = await getSmartApiSession();
+    const apiKey = process.env.ANGEL_API_KEY;
+
+    const { index, strike, type } = req.query || {};
+    let optionContract = null;
+
+    if (index && strike && type) {
+      optionContract = await resolveOptionContract(
+        jwtToken,
+        apiKey,
+        String(index).toUpperCase(),
+        String(strike).trim(),
+        String(type).toUpperCase()
+      );
     }
 
-    const fetched = quoteData?.data?.fetched || [];
+    const exchangeTokens = {
+      NSE: ['99926000', '99926009', '99926037', '99926074'],
+      BSE: ['99919000']
+    };
+
+    if (optionContract) {
+      if (!exchangeTokens[optionContract.exchange]) {
+        exchangeTokens[optionContract.exchange] = [];
+      }
+      exchangeTokens[optionContract.exchange].push(optionContract.symboltoken);
+    }
+
+    const quoteRes = await fetch(
+      'https://apiconnect.angelone.in/rest/secure/angelbroking/market/v1/quote/',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Authorization: `Bearer ${jwtToken}`,
+          'X-UserType': 'USER',
+          'X-SourceID': 'WEB',
+          'X-ClientLocalIP': '127.0.0.1',
+          'X-ClientPublicIP': '127.0.0.1',
+          'X-MACAddress': '00:00:00:00:00:00',
+          'X-PrivateKey': apiKey
+        },
+        body: JSON.stringify({
+          mode: 'FULL',
+          exchangeTokens: exchangeTokens
+        })
+      }
+    );
+
+    const quoteData = await quoteRes.json();
+    if (!quoteData.status || !quoteData.data || !quoteData.data.fetched) {
+      throw new Error(quoteData.message || 'Quote Fetch Failed');
+    }
+
     const tokenMap = {
       '99926000': 'NIFTY 50',
       '99926009': 'BANK NIFTY',
@@ -122,26 +221,36 @@ module.exports = async function handler(req, res) {
     };
 
     const indices = {};
-    fetched.forEach(item => {
-      const name = tokenMap[String(item.symbolToken)];
-      if (name) {
-        const ltp = Number(item.ltp) || 0;
-        const close = Number(item.close) || ltp;
+    let optionQuote = null;
+
+    for (const item of quoteData.data.fetched) {
+      const idxName = tokenMap[item.symbolToken];
+      if (idxName) {
+        const ltp = Number(item.ltp || 0);
+        const close = Number(item.close || ltp);
         const changePct = close > 0 ? Number((((ltp - close) / close) * 100).toFixed(2)) : 0;
-        indices[name] = { spot: ltp, changePct };
+        indices[idxName] = { ltp, close, changePct };
+      } else if (optionContract && item.symbolToken === optionContract.symboltoken) {
+        optionQuote = {
+          tradingsymbol: optionContract.tradingsymbol,
+          exchange: optionContract.exchange,
+          ltp: Number(item.ltp || 0),
+          close: Number(item.close || item.ltp || 0)
+        };
       }
-    });
+    }
 
     return res.status(200).json({
       connected: true,
-      timestamp: new Date().toISOString(),
-      indices
+      timestamp: Date.now(),
+      indices,
+      option: optionQuote
     });
   } catch (err) {
-    cachedSession.jwtToken = null;
+    cachedSession = { jwtToken: null, expiresAt: 0 };
     return res.status(200).json({
       connected: false,
-      error: err.message || 'SmartAPI Connection Error'
+      error: err.message
     });
   }
 };
