@@ -1,4 +1,4 @@
-// api/market.js — Real-Time Index + Active Option + Live Scanner Option LTP (Angel One SmartAPI)
+// api/market.js — Real-Time Index + Smart Weekly/Monthly Option LTP Resolver (Angel One SmartAPI)
 const crypto = require('crypto');
 
 let cachedSession = { jwtToken: null, expiresAt: 0 };
@@ -91,37 +91,55 @@ async function resolveOptionContract(jwtToken, apiKey, indexName, strike, optTyp
 
   const prefix = symbolPrefixMap[indexName] || 'NIFTY';
   const exchange = indexName === 'SENSEX' ? 'BFO' : 'NFO';
-  const searchScrip = `${prefix} ${strike} ${optType}`;
 
-  const searchRes = await fetch(
-    'https://apiconnect.angelone.in/rest/secure/angelbroking/order/v1/searchScrip',
-    {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-        Authorization: `Bearer ${jwtToken}`,
-        'X-UserType': 'USER',
-        'X-SourceID': 'WEB',
-        'X-ClientLocalIP': '127.0.0.1',
-        'X-ClientPublicIP': '127.0.0.1',
-        'X-MACAddress': '00:00:00:00:00:00',
-        'X-PrivateKey': apiKey
-      },
-      body: JSON.stringify({ exchange, searchscrip: searchScrip })
+  // Try exact strike query first, then broader prefix+strike query
+  const queries = [`${prefix} ${strike} ${optType}`, `${prefix}${strike}${optType}`];
+  let chosen = null;
+
+  for (const q of queries) {
+    const searchRes = await fetch(
+      'https://apiconnect.angelone.in/rest/secure/angelbroking/order/v1/searchScrip',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Authorization: `Bearer ${jwtToken}`,
+          'X-UserType': 'USER',
+          'X-SourceID': 'WEB',
+          'X-ClientLocalIP': '127.0.0.1',
+          'X-ClientPublicIP': '127.0.0.1',
+          'X-MACAddress': '00:00:00:00:00:00',
+          'X-PrivateKey': apiKey
+        },
+        body: JSON.stringify({ exchange, searchscrip: q })
+      }
+    );
+
+    const searchData = await searchRes.json();
+    const list = Array.isArray(searchData.data) ? searchData.data : [];
+    const exactMatches = list.filter((item) => {
+      const sym = (item.tradingsymbol || '').toUpperCase();
+      return sym.startsWith(prefix) && sym.endsWith(`${strike}${optType}`);
+    });
+
+    if (exactMatches.length > 0) {
+      exactMatches.sort((a, b) => (a.tradingsymbol || '').localeCompare(b.tradingsymbol || ''));
+      chosen = exactMatches[0];
+      break;
     }
-  );
 
-  const searchData = await searchRes.json();
-  const list = Array.isArray(searchData.data) ? searchData.data : [];
-  const exactMatches = list.filter((item) => {
-    const sym = (item.tradingsymbol || '').toUpperCase();
-    return sym.startsWith(prefix) && sym.endsWith(`${strike}${optType}`);
-  });
+    const partialMatches = list.filter((item) => {
+      const sym = (item.tradingsymbol || '').toUpperCase();
+      return sym.startsWith(prefix) && sym.endsWith(optType);
+    });
+    if (partialMatches.length > 0) {
+      chosen = partialMatches[0];
+      break;
+    }
+  }
 
-  if (exactMatches.length === 0) return null;
-  exactMatches.sort((a, b) => (a.tradingsymbol || '').localeCompare(b.tradingsymbol || ''));
-  const chosen = exactMatches[0];
+  if (!chosen) return null;
 
   const resolved = {
     exchange,
@@ -232,7 +250,7 @@ module.exports = async (req, res) => {
       }
 
       if (activeOptionContract && item.symbolToken === activeOptionContract.symboltoken) {
-        const ltp = Number(item.ltp || 0);
+        const ltp = Number(item.ltp || item.close || 0);
         optionQuote = {
           tradingsymbol: activeOptionContract.tradingsymbol,
           exchange: activeOptionContract.exchange,
@@ -246,7 +264,7 @@ module.exports = async (req, res) => {
       }
 
       if (recOptionContract && item.symbolToken === recOptionContract.symboltoken) {
-        const ltp = Number(item.ltp || 0);
+        const ltp = Number(item.ltp || item.close || 0);
         recOptionQuote = {
           tradingsymbol: recOptionContract.tradingsymbol,
           exchange: recOptionContract.exchange,
