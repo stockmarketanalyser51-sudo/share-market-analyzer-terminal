@@ -74,11 +74,11 @@
 </head>
 <body>
 
-  <!-- Top Navigation Bar -->
+  <!-- Top Navigation Bar (Clean Client-Only Header) -->
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
     <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center text-emerald-400 font-extrabold text-base tracking-tight">
+        <div id="smaLogoTrigger" onclick="handleSecretAdminTap()" class="cursor-pointer select-none w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center text-emerald-400 font-extrabold text-base tracking-tight">
           SMA
         </div>
         <div>
@@ -89,34 +89,17 @@
               CONNECTING...
             </span>
           </div>
-          <p class="text-xs text-slate-500">Institutional F&O Terminal • 5-Factor Early Warning Radar</p>
+          <p class="text-xs text-slate-500">Institutional F&O Terminal • Dynamic Profit-Lock Radar</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2">
-        <button id="navClientBtn" onclick="switchRole('client')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-white">
+        <span id="navClientBadge" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-white">
           Client Portal
-        </button>
-        <button id="navAdminBtn" onclick="openAdminGate()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">
+        </span>
+        <button id="navAdminBtn" onclick="openAdminGate()" class="hidden px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">
           Admin Terminal
         </button>
-        <div class="relative">
-          <button id="threeDotsBtn" onclick="toggleQuickMenu(event)" class="px-3 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs sm:text-sm flex items-center gap-1.5">
-            <span>⋮</span><span>Menu</span>
-          </button>
-          <div id="quickMenuDropdown" class="hidden fixed left-1/2 -translate-x-1/2 top-20 w-[92%] max-w-sm bg-white border border-slate-200 rounded-2xl shadow-2xl p-3 z-50">
-            <div class="text-xs font-bold uppercase tracking-wider text-slate-400 px-3 py-1.5">Quick Navigation & Desk</div>
-            <button onclick="switchRole('client'); closeQuickMenu();" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-50 text-sm font-semibold text-slate-800 flex justify-between items-center">
-              <span>Client Login & Live Dashboard</span><span class="text-slate-400">→</span>
-            </button>
-            <button onclick="openAdminGate(); closeQuickMenu();" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-50 text-sm font-semibold text-slate-800 flex justify-between items-center">
-              <span>Admin Signal & Client Desk</span><span class="text-slate-400">→</span>
-            </button>
-            <a href="https://wa.me/918356079521?text=Hello%20Share%20Market%20Analyzer%20Desk%2C%20I%20need%20help%20with%20my%20F%26O%20Terminal%20subscription." target="_blank" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-emerald-50 text-sm font-semibold text-emerald-700 flex justify-between items-center">
-              <span>WhatsApp Support (+91 83560 79521)</span><span>↗</span>
-            </a>
-          </div>
-        </div>
       </div>
     </div>
   </header>
@@ -210,12 +193,12 @@
           </div>
         </div>
 
-        <!-- Client 5-Factor Institutional Radar (Visible to Active Clients) -->
+        <!-- Client 5-Factor Institutional Radar -->
         <div id="clientRadarSection" class="card-surface p-5 sm:p-6 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-700">INSTITUTIONAL MARKET RADAR & EARLY WARNING</span>
-              <h3 class="text-base sm:text-lg font-extrabold text-slate-900">5-Factor Live Reversal & Risk Monitor</h3>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-700">INSTITUTIONAL MARKET RADAR & SAFE PROFIT PROTECTION</span>
+              <h3 class="text-base sm:text-lg font-extrabold text-slate-900">5-Factor Live Reversal & Safe Exit Monitor</h3>
             </div>
             <span id="cRadarBiasPill" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">CALL BIAS • LOW RISK</span>
           </div>
@@ -235,9 +218,12 @@
             <span id="cSignalStateBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">STANDBY</span>
           </div>
 
+          <!-- Dynamic Safe Exit Alert Banner for Client -->
+          <div id="cSafeExitBanner" class="hidden mb-4 p-4 rounded-2xl bg-amber-500 text-slate-950 font-extrabold text-xs sm:text-sm shadow-md"></div>
+
           <div id="cNoTradeBox" class="p-6 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-center">
-            <p class="text-sm font-semibold text-slate-700">Scanning High-Probability Institutional Setups...</p>
-            <p class="text-xs text-slate-500 mt-1">Your live signal with exact entry, target, stop-loss, and capital-matched lot size will appear here automatically.</p>
+            <p class="text-sm font-semibold text-slate-700">Scanning High-Probability Institutional Setups (35–45 Pts Target)...</p>
+            <p class="text-xs text-slate-500 mt-1">Your live signal with exact entry, dynamic target, stop-loss, and capital-matched lot size will appear here automatically.</p>
           </div>
 
           <div id="cActiveTradeBox" class="hidden space-y-4">
@@ -264,12 +250,12 @@
                   <div class="text-base font-extrabold text-sky-400 font-mono-num mt-0.5" id="cTradeLtp">₹212.50</div>
                 </div>
                 <div class="bg-slate-800/80 p-3 rounded-xl">
-                  <div class="text-[11px] text-slate-400">Target</div>
-                  <div class="text-base font-extrabold text-emerald-400 font-mono-num mt-0.5" id="cTradeTarget">₹265.00</div>
+                  <div class="text-[11px] text-slate-400" id="cTradeTargetLabel">Target (Dynamic)</div>
+                  <div class="text-base font-extrabold text-emerald-400 font-mono-num mt-0.5" id="cTradeTarget">₹225.00</div>
                 </div>
                 <div class="bg-slate-800/80 p-3 rounded-xl">
                   <div class="text-[11px] text-slate-400">Stop-Loss</div>
-                  <div class="text-base font-extrabold text-rose-400 font-mono-num mt-0.5" id="cTradeSl">₹155.00</div>
+                  <div class="text-base font-extrabold text-rose-400 font-mono-num mt-0.5" id="cTradeSl">₹165.00</div>
                 </div>
               </div>
 
@@ -286,7 +272,7 @@
           <div class="flex items-center justify-between mb-4">
             <div>
               <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Your Session P&L & Verified Trade History</h3>
-              <p class="text-xs text-slate-500">Auto-calculated based on your deployed lot allocation</p>
+              <p class="text-xs text-slate-500">Auto-calculated based on your deployed lot allocation • Market-linked setups (no guaranteed returns)</p>
             </div>
             <div class="text-right">
               <div class="text-[11px] text-slate-500 font-semibold">Net Cumulative P&L</div>
@@ -301,7 +287,7 @@
       </div>
     </section>
 
-    <!-- ==================== ADMIN VIEW ==================== -->
+    <!-- ==================== ADMIN VIEW (ONLY VISIBLE TO ADMIN) ==================== -->
     <section id="adminView" class="hidden space-y-6">
       <div class="card-surface p-5 sm:p-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -310,8 +296,8 @@
               <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">ADMIN DESK LIVE</span>
               <span id="istClock" class="text-xs font-mono-num font-bold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full">--:--:-- IST</span>
             </div>
-            <h2 class="text-xl font-extrabold text-slate-900 mt-1.5">Manual Client Controls + 5-Factor Early Reversal Desk</h2>
-            <p id="feedNoticeText" class="text-xs text-slate-500 mt-0.5">Syncing live index, option chain cues, and cloud client access rules...</p>
+            <h2 class="text-xl font-extrabold text-slate-900 mt-1.5">High-Probability Setup Engine & Dynamic Profit-Lock Desk</h2>
+            <p id="feedNoticeText" class="text-xs text-slate-500 mt-0.5">Scanning 4/5+ factor confluence for 35–45 pts setups with automatic Safe Profit Exit protection...</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button onclick="openCreateClientModal()" class="btn-emerald px-4 py-2.5 text-xs sm:text-sm">
@@ -327,7 +313,29 @@
         </div>
       </div>
 
-      <!-- 5-Factor Early Reversal & Institutional Radar (Admin Editable + Live) -->
+      <!-- High-Probability Trade Recommender (35–45 Points Target + Trap Filter) -->
+      <div class="card-surface p-5 sm:p-6 border-2 border-emerald-200/80 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">HIGH-PROBABILITY TRADE RECOMMENDER (35–45 PTS TARGET)</span>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">AI Setup Filter — Avoids Sideways Traps & Suggests Safe Entries</h3>
+          </div>
+          <span id="setupConfidenceBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">SCANNING CONFLUENCE...</span>
+        </div>
+
+        <div id="recommendedSetupBox" class="p-4 rounded-2xl bg-slate-900 text-white flex flex-wrap items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="text-xs text-slate-400" id="recSetupSubtitle">Evaluating 5 Institutional Factors + Live Momentum...</div>
+            <div class="text-lg sm:text-xl font-extrabold text-emerald-400" id="recSetupTitle">NO TRADE — WAIT FOR 4/5 FACTOR CONFLUENCE</div>
+            <div class="text-xs text-slate-300 font-mono-num" id="recSetupLevels">System blocks low-probability sideways trades to protect client capital.</div>
+          </div>
+          <button id="loadRecSetupBtn" onclick="applyRecommendedSetup()" class="hidden btn-emerald px-5 py-3 text-xs sm:text-sm">
+            Load Setup Into Publisher →
+          </button>
+        </div>
+      </div>
+
+      <!-- 5-Factor Early Reversal & Institutional Radar -->
       <div class="card-surface p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -341,7 +349,6 @@
 
         <div id="adminRadarGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5"></div>
 
-        <!-- Quick Manual Override for Pre-Market / FII / Event Cues -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-slate-100">
           <div>
             <label class="block text-[11px] font-bold text-slate-600 mb-1">1. Pre-Market & Global Cues</label>
@@ -375,7 +382,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
             <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Best Market of the Day — Live Index Scanner</h3>
-            <p class="text-xs text-slate-500">Auto-refreshes every 3.5s from Angel One SmartAPI. Tap any index to auto-fill ATM strike.</p>
+            <p class="text-xs text-slate-500">Auto-refreshes every 3.5s from Angel One SmartAPI. Tap any index to auto-fill ATM strike (35–40 pts target).</p>
           </div>
           <button onclick="autoPickBestIndex()" class="px-3.5 py-2 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-bold hover:bg-indigo-100">
             Auto-Pick Best Momentum Index
@@ -385,12 +392,12 @@
         <div id="indexCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
       </div>
 
-      <!-- Signal Publisher & Auto Trade Controller -->
+      <!-- Signal Publisher & Dynamic Profit-Lock Controller -->
       <div class="card-surface p-5 sm:p-6 space-y-5">
         <div class="flex items-center justify-between">
           <div>
-            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Publish Automatic Trade Signal to All Active Clients</h3>
-            <p class="text-xs text-slate-500">Cloud-synced to all active client phones with live Option LTP & auto Target/SL.</p>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Publish Automatic Trade Signal (Min 30–40 Pts Target + Safe Profit Lock)</h3>
+            <p class="text-xs text-slate-500">If market turns risky while in profit (e.g., Buy ₹100 → LTP ₹120 → Target ₹150), system auto-triggers Safe Exit at ₹120.</p>
           </div>
           <span id="adminActiveTradePill" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">NO LIVE SIGNAL</span>
         </div>
@@ -419,15 +426,15 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Buy Entry Price (₹)</label>
-            <input id="sigEntry" type="number" step="0.05" placeholder="e.g. 180" class="input-field font-mono-num" required />
+            <input id="sigEntry" type="number" step="0.05" placeholder="e.g. 100" oninput="autoCalcTargetSlFromEntry()" class="input-field font-mono-num" required />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Target Price (₹)</label>
-            <input id="sigTarget" type="number" step="0.05" placeholder="e.g. 260" class="input-field font-mono-num" required />
+            <label class="block text-xs font-bold text-slate-700 mb-1">Target Price (Min +35–40 Pts)</label>
+            <input id="sigTarget" type="number" step="0.05" placeholder="e.g. 140" class="input-field font-mono-num" required />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Stop-Loss Price (₹)</label>
-            <input id="sigSl" type="number" step="0.05" placeholder="e.g. 150" class="input-field font-mono-num" required />
+            <input id="sigSl" type="number" step="0.05" placeholder="e.g. 82" class="input-field font-mono-num" required />
           </div>
 
           <div class="sm:col-span-2 lg:col-span-3 flex flex-wrap items-center gap-3 pt-1">
@@ -440,7 +447,7 @@
           </div>
         </form>
 
-        <!-- Live Auto-Tracking Monitor -->
+        <!-- Live Auto-Tracking & Dynamic Target Revision Monitor -->
         <div id="adminLiveTrackerBox" class="hidden p-4 sm:p-5 rounded-2xl bg-slate-900 text-white space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -457,17 +464,32 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+          <!-- Dynamic Target Up/Down & Safe Profit Exit Controls -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end pt-2 border-t border-slate-800">
             <div>
               <label class="block text-[11px] text-slate-400 mb-1">Live Option LTP (Auto-Updated)</label>
               <input id="adminLiveLtpInput" type="number" step="0.05" oninput="updateLiveLtp(this.value)" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-mono-num font-bold text-sm outline-none focus:border-emerald-400" />
             </div>
-            <button onclick="bookTradeResult('TARGET HIT')" class="py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs">
-              Manual Close: Target Hit
+            <div>
+              <label class="block text-[11px] text-amber-300 mb-1">Dynamic Target Up/Down (₹)</label>
+              <div class="flex gap-1.5">
+                <input id="adminDynamicTargetInput" type="number" step="0.05" class="w-full bg-slate-800 border border-amber-500/50 rounded-xl px-3 py-2 text-white font-mono-num font-bold text-sm outline-none" />
+                <button type="button" onclick="applyDynamicTargetRevision()" class="px-3 py-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs whitespace-nowrap">
+                  Update
+                </button>
+              </div>
+            </div>
+            <button type="button" onclick="triggerSafeProfitExitAlert()" class="py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs">
+              🛡️ Safe Exit Alert Now (Lock Profit)
             </button>
-            <button onclick="bookTradeResult('SL HIT')" class="py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs">
-              Manual Close: SL Hit
-            </button>
+            <div class="flex gap-2">
+              <button type="button" onclick="bookTradeResult('TARGET HIT')" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs">
+                Close Profit
+              </button>
+              <button type="button" onclick="bookTradeResult('SL HIT')" class="flex-1 py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs">
+                Close SL
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -482,7 +504,7 @@
         <button onclick="closeModal('adminGateModal')" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
       </div>
       <p class="text-xs text-slate-500">Enter the master admin passcode to manage clients, subscriptions, and F&O trade signals.</p>
-      <input id="adminPassInput" type="password" placeholder="Enter Admin Passcode (Default: admin2026)" class="input-field" />
+      <input id="adminPassInput" type="password" placeholder="Enter Admin Passcode" class="input-field" />
       <p id="adminGateError" class="hidden text-xs font-semibold text-rose-600"></p>
       <div class="flex justify-end gap-2 pt-2">
         <button onclick="closeModal('adminGateModal')" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
@@ -491,7 +513,7 @@
     </div>
   </div>
 
-  <!-- ==================== CREATE CLIENT MODAL (100% MANUAL CONTROLS) ==================== -->
+  <!-- ==================== CREATE CLIENT MODAL ==================== -->
   <div id="createClientModal" class="modal-backdrop">
     <div class="bg-white rounded-2xl max-w-xl w-full p-6 sm:p-8 shadow-2xl space-y-5">
       <div class="flex items-center justify-between border-b border-slate-100 pb-4">
@@ -503,19 +525,17 @@
       </div>
 
       <form onsubmit="saveNewClient(event)" class="space-y-4">
-        <!-- Row 1: Name & Mobile -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Client Full Name *</label>
-            <input id="ncName" type="text" placeholder="e.g. Rahul Sharma" class="input-field" required />
+            <input id="ncName" type="text" placeholder="e.g. Abdullah" class="input-field" required />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Mobile Number (10 Digits) *</label>
-            <input id="ncPhone" type="tel" maxlength="10" placeholder="e.g. 7887224869" class="input-field font-mono-num" required />
+            <input id="ncPhone" type="tel" maxlength="10" placeholder="e.g. 9619121775" class="input-field font-mono-num" required />
           </div>
         </div>
 
-        <!-- Row 2: Capital & Password -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Client Capital (₹) *</label>
@@ -527,7 +547,6 @@
           </div>
         </div>
 
-        <!-- Row 3: Manual ID Mode & Payment Commitment Days (1 to 7 Days) -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Select ID Type (Manual Control) *</label>
@@ -551,7 +570,6 @@
           </div>
         </div>
 
-        <!-- Row 4: Package Amount, Paid Amount, Auto Remaining Balance -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Package Amount (₹) *</label>
@@ -569,7 +587,6 @@
           </div>
         </div>
 
-        <!-- Plan Rule Summary Strip -->
         <div id="ncRuleBanner" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-1">
           <div><strong>Access Rule:</strong> <span id="ncRuleText">Open 24 hours for 2 days from creation, then auto-locks.</span></div>
           <div><strong>Recommended Nifty Lots:</strong> <span id="ncLotPreview" class="font-mono-num font-bold text-emerald-700">2 Lots (150 Qty)</span></div>
@@ -577,13 +594,13 @@
 
         <div class="flex flex-wrap justify-end gap-3 pt-2">
           <button type="button" onclick="closeModal('createClientModal')" class="px-4 py-3 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
-          <button type="submit" class="btn-emerald px-6 py-3 text-xs sm:text-sm">Create Client ID & Sync to Cloud</button>
+          <button type="submit" class="btn-emerald px-6 py-3 text-xs sm:text-sm">Create ID & Generate Short 1-Line Link</button>
         </div>
       </form>
 
       <!-- Generated WhatsApp Credentials Box -->
       <div id="ncGeneratedBox" class="hidden p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-3">
-        <div class="text-xs font-extrabold text-emerald-900">Client ID Created & Cloud Synced!</div>
+        <div class="text-xs font-extrabold text-emerald-900">Client ID Created! Short 1-Line Link Ready:</div>
         <pre id="ncInvitePreview" class="text-xs text-slate-800 whitespace-pre-wrap bg-white p-3 rounded-xl border border-emerald-100 font-sans"></pre>
         <div class="flex flex-wrap gap-2">
           <a id="ncWhatsappShareBtn" href="#" target="_blank" class="btn-emerald px-4 py-2.5 text-xs">Send Credentials on WhatsApp</a>
@@ -610,7 +627,7 @@
 
   <script>
     const ADMIN_PASSCODE = 'sam@4879';
-    const STORAGE_KEY = 'sma_terminal_v5_manual_radar';
+    const STORAGE_KEY = 'sma_terminal_v7_profitlock';
 
     const INDEX_SPECS = {
       'NIFTY 50':     { lot: 75,  step: 50,  ltp: 24380, changePct: 0.92, rangePos: 68 },
@@ -626,6 +643,9 @@
     let lastInviteMessage = '';
     let autoSettleLock = false;
     let latestOptionQuote = null;
+    let currentRecommendedSetup = null;
+    let logoTapCount = 0;
+    let logoTapTimer = null;
 
     function loadState() {
       try {
@@ -646,6 +666,20 @@
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    // Secret Admin Access: 3 quick taps on SMA logo OR ?admin=1 in URL
+    function handleSecretAdminTap() {
+      logoTapCount++;
+      clearTimeout(logoTapTimer);
+      if (logoTapCount >= 3) {
+        logoTapCount = 0;
+        openAdminGate();
+        return;
+      }
+      logoTapTimer = setTimeout(() => {
+        logoTapCount = 0;
+      }, 900);
     }
 
     // ==================== CLOUD SYNC FOR CLIENTS & INSTANT SUSPEND ====================
@@ -702,61 +736,59 @@
       }
     }
 
-    // ==================== MAGIC INVITE LINK ENCODER / DECODER ====================
-    function encodeClientToken(clientObj) {
-      return btoa(encodeURIComponent(JSON.stringify(clientObj)));
-    }
-
-    function decodeClientToken(token) {
-      try {
-        return JSON.parse(decodeURIComponent(atob(token)));
-      } catch (e) {
-        return null;
-      }
+    // ==================== SHORT 1-LINE CLIENT LINK GENERATOR ====================
+    function buildShortClientUrl(clientObj) {
+      return `${window.location.origin}/?u=${encodeURIComponent(clientObj.phone)}`;
     }
 
     function buildInviteMessage(clientObj) {
       const due = Math.max(0, clientObj.totalFee - clientObj.paidAmount);
-      const magicUrl = `${window.location.origin}/?c=${encodeURIComponent(encodeClientToken(clientObj))}`;
+      const shortUrl = buildShortClientUrl(clientObj);
       const planLabel =
         clientObj.planType === 'TRIAL_2DAY'
-          ? '2-Day Trial ID (24 Hrs Open for 2 Days)'
+          ? '2-Day Trial ID (24 Hrs Open)'
           : clientObj.planType === 'PARTIAL_REG'
-          ? `Partial Payment ID (9:00 AM - 4:00 PM IST • ${clientObj.dueDays || 5} Days Commitment)`
-          : '100% Paid ID (24 Hrs Open • 30 Market Days)';
+          ? `Partial Payment ID (9:00 AM - 4:00 PM IST • ${clientObj.dueDays || 5} Days)`
+          : '100% Paid ID (30 Market Days)';
 
-      return `Welcome to Share Market Analyzer F&O Terminal!
+      return `Share Market Analyzer — F&O Terminal
 
-Client Name: ${clientObj.name}
-Direct Terminal Link:
-${magicUrl}
+Client: ${clientObj.name}
+Terminal Link: ${shortUrl}
 
-Manual Login Credentials:
 Mobile: ${clientObj.phone}
 Password: ${clientObj.password}
 
-Plan Type: ${planLabel}
-Capital Allocated: ₹${clientObj.capital.toLocaleString('en-IN')}
-Package Amount: ₹${clientObj.totalFee.toLocaleString('en-IN')}
-Paid Amount: ₹${clientObj.paidAmount.toLocaleString('en-IN')} | Remaining Due: ₹${due.toLocaleString('en-IN')}
-
-Login now to view live 5-Factor Market Radar and auto-tracked F&O trades.`;
+Plan: ${planLabel}
+Capital: ₹${clientObj.capital.toLocaleString('en-IN')} | Due: ₹${due.toLocaleString('en-IN')}`;
     }
 
-    async function checkMagicUrlActivation() {
+    async function checkUrlParamsOnLoad() {
       const params = new URLSearchParams(window.location.search);
-      const token = params.get('c');
-      if (!token) return;
 
-      const tokenClient = decodeClientToken(token);
-      if (!tokenClient || !tokenClient.phone) return;
+      if (params.get('admin') === '1') {
+        window.history.replaceState({}, document.title, window.location.pathname);
+        if (isAdminUnlocked) switchRole('admin');
+        else openAdminGate();
+        return;
+      }
 
-      // Always verify latest suspend/plan status from cloud first
-      const cloudClient = await fetchCloudClientByPhone(tokenClient.phone);
-      const finalClient = cloudClient || tokenClient;
+      const phoneParam = params.get('u');
+      if (!phoneParam) return;
+
+      const cleanPhone = String(phoneParam).trim();
+      const cloudClient = await fetchCloudClientByPhone(cleanPhone);
+      const localClient = state.clients.find((c) => c.phone === cleanPhone);
+      const finalClient = cloudClient || localClient;
+
+      window.history.replaceState({}, document.title, window.location.pathname);
+
+      if (!finalClient) {
+        document.getElementById('loginPhone').value = cleanPhone;
+        return;
+      }
 
       if (finalClient.suspended) {
-        window.history.replaceState({}, document.title, window.location.pathname);
         const err = document.getElementById('loginError');
         err.textContent = 'This Terminal ID has been SUSPENDED by Share Market Analyzer Admin Desk.';
         err.classList.remove('hidden');
@@ -770,7 +802,6 @@ Login now to view live 5-Factor Market Radar and auto-tracked F&O trades.`;
       saveState();
       loggedInClientPhone = finalClient.phone;
       sessionStorage.setItem('sma_client_phone', finalClient.phone);
-      window.history.replaceState({}, document.title, window.location.pathname);
     }
 
     // ==================== CLOUD SIGNAL + RADAR SYNC ====================
@@ -804,7 +835,7 @@ Login now to view live 5-Factor Market Radar and auto-tracked F&O trades.`;
       } catch (e) {}
     }
 
-    // ==================== STRICT CLIENT ACCESS ENGINE (TRIAL / PARTIAL / 30-DAY / SUSPEND) ====================
+    // ==================== STRICT CLIENT ACCESS ENGINE ====================
     function getIstDateInfo() {
       const now = new Date();
       const istStr = now.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' });
@@ -840,7 +871,6 @@ Login now to view live 5-Factor Market Radar and auto-tracked F&O trades.`;
       const ist = getIstDateInfo();
       const due = Math.max(0, client.totalFee - client.paidAmount);
 
-      // 1. Instant Suspend Check
       if (client.suspended) {
         return {
           allowed: false,
@@ -851,7 +881,6 @@ Login now to view live 5-Factor Market Radar and auto-tracked F&O trades.`;
         };
       }
 
-      // 2. 2-Day Trial ID (24 hours open for 48 hours from creation, then auto-lock)
       if (client.planType === 'TRIAL_2DAY') {
         const createdAt = client.createdAt || ist.nowMs;
         const hoursElapsed = (ist.nowMs - createdAt) / (1000 * 60 * 60);
@@ -874,7 +903,6 @@ Login now to view live 5-Factor Market Radar and auto-tracked F&O trades.`;
         };
       }
 
-      // 3. Partial Payment ID (Strictly 9:00 AM to 4:00 PM IST only + 1 to 7 days commitment)
       if (client.planType === 'PARTIAL_REG') {
         const commitDays = Number(client.dueDays || 5);
         const daysPassed = Math.floor((ist.nowMs - (client.createdAt || ist.nowMs)) / (1000 * 60 * 60 * 24));
@@ -910,7 +938,6 @@ Login now to view live 5-Factor Market Radar and auto-tracked F&O trades.`;
         };
       }
 
-      // 4. 100% Paid ID (24 Hours Open until 30 Market Days complete, then Auto-Lock)
       const marketDaysUsed = countMarketDaysElapsed(client.createdAt || ist.nowMs);
       const marketDaysLeft = Math.max(0, 30 - marketDaysUsed);
 
@@ -941,12 +968,11 @@ Login now to view live 5-Factor Market Radar and auto-tracked F&O trades.`;
       return { lots, qty: lots * lotSize, lotSize };
     }
 
-    // ==================== 5-FACTOR EARLY REVERSAL & RISK RADAR ====================
+    // ==================== 5-FACTOR RADAR + HIGH-PROBABILITY SETUP RECOMMENDER ====================
     function computeFiveFactorRadar() {
       const nifty = INDEX_SPECS['NIFTY 50'];
       const cues = state.radarCues || { global: 'BULLISH', fii: 'NET_BUY', event: 'CLEAR' };
 
-      // 1. Pre-Market & Global Cues
       const f1 =
         cues.global === 'BULLISH'
           ? { title: '1. Global Cues', status: 'BULLISH', detail: 'GIFT Nifty & US Positive', tone: 'emerald' }
@@ -954,7 +980,6 @@ Login now to view live 5-Factor Market Radar and auto-tracked F&O trades.`;
           ? { title: '1. Global Cues', status: 'BEARISH', detail: 'Global Weak / Crude Risk', tone: 'rose' }
           : { title: '1. Global Cues', status: 'NEUTRAL', detail: 'Mixed Global Opening', tone: 'amber' };
 
-      // 2. Institutional FII & DII Activity
       const f2 =
         cues.fii === 'NET_BUY'
           ? { title: '2. FII & DII Flow', status: 'LONG BIAS', detail: 'Institutional Net Buying', tone: 'emerald' }
@@ -962,7 +987,6 @@ Login now to view live 5-Factor Market Radar and auto-tracked F&O trades.`;
           ? { title: '2. FII & DII Flow', status: 'SHORT BIAS', detail: 'FII Heavy Index Shorts', tone: 'rose' }
           : { title: '2. FII & DII Flow', status: 'HEDGED', detail: 'DII Support vs FII Sell', tone: 'amber' };
 
-      // 3. Option Chain & Derivatives Data (Live SmartAPI OI/Bid-Ask Pressure)
       let f3 = {
         title: '3. Option Chain OI',
         status: nifty.changePct >= 0.4 ? 'PUT WRITING' : nifty.changePct <= -0.4 ? 'CALL WRITING' : 'BALANCED OI',
@@ -980,7 +1004,6 @@ Login now to view live 5-Factor Market Radar and auto-tracked F&O trades.`;
         };
       }
 
-      // 4. Technical Analysis & Price Action (VWAP & Intraday Range Position)
       const rp = nifty.rangePos || 50;
       const f4 =
         rp >= 65
@@ -989,7 +1012,6 @@ Login now to view live 5-Factor Market Radar and auto-tracked F&O trades.`;
           ? { title: '4. VWAP & Price Action', status: 'BELOW VWAP', detail: `Day Range ${rp}% (Weakness)`, tone: 'rose' }
           : { title: '4. VWAP & Price Action', status: 'VWAP TEST', detail: `Mid-Range ${rp}% (Caution)`, tone: 'amber' };
 
-      // 5. Events & News Calendar
       const f5 =
         cues.event === 'CLEAR'
           ? { title: '5. Events Calendar', status: 'CLEAR', detail: 'Normal Liquidity Session', tone: 'emerald' }
@@ -1004,28 +1026,115 @@ Login now to view live 5-Factor Market Radar and auto-tracked F&O trades.`;
       let overallLabel = 'BALANCED • WATCH VWAP';
       let overallClass = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800';
       let warningText = '';
+      let isRiskyNow = false;
 
       if (roseCount >= 3) {
         overallLabel = 'PUT / REVERSAL ALERT • HIGH RISK';
         overallClass = 'px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800';
-        warningText = '⚠️ EARLY REVERSAL WARNING: 3+ Institutional Factors turned Bearish/High-Risk. Call positions carry high reversal risk—trail Stop-Loss or book profits!';
+        warningText = '⚠️ EARLY REVERSAL WARNING: 3+ Institutional Factors turned Bearish/High-Risk. Call positions carry high reversal risk—exit safely in profit or trail Stop-Loss!';
+        isRiskyNow = true;
       } else if (emeraldCount >= 3 && roseCount === 0) {
         overallLabel = 'CALL BIAS • INSTITUTIONAL SUPPORT';
         overallClass = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
-      } else if (state.activeSignal) {
+      }
+
+      if (state.activeSignal) {
         const sig = state.activeSignal;
-        if (sig.type === 'CE' && (rp < 40 || cues.fii === 'NET_SELL' || cues.event === 'HIGH_ALERT')) {
-          warningText = '⚠️ ACTIVE CALL RISK ALERT: Price near VWAP support or FII/Event pressure detected. Keep strict Stop-Loss!';
-        } else if (sig.type === 'PE' && (rp > 65 || cues.fii === 'NET_BUY')) {
-          warningText = '⚠️ ACTIVE PUT RISK ALERT: Strong intraday recovery above VWAP detected. Protect Put profits!';
+        if (sig.type === 'CE' && (rp < 42 || cues.fii === 'NET_SELL' || cues.event === 'HIGH_ALERT' || roseCount >= 2)) {
+          isRiskyNow = true;
+          warningText = '⚠️ ACTIVE CALL RISK ALERT: Reversal pressure detected near VWAP/OI. Protect capital and exit safely in profit!';
+        } else if (sig.type === 'PE' && (rp > 65 || cues.fii === 'NET_BUY' || emeraldCount >= 3)) {
+          isRiskyNow = true;
+          warningText = '⚠️ ACTIVE PUT RISK ALERT: Strong intraday recovery above VWAP detected. Protect Put profits now!';
         }
       }
 
-      return { factors, overallLabel, overallClass, warningText };
+      return { factors, overallLabel, overallClass, warningText, roseCount, emeraldCount, isRiskyNow };
+    }
+
+    function updateRecommendedTradeCard(radar) {
+      const badge = document.getElementById('setupConfidenceBadge');
+      const titleEl = document.getElementById('recSetupTitle');
+      const subEl = document.getElementById('recSetupSubtitle');
+      const levelsEl = document.getElementById('recSetupLevels');
+      const loadBtn = document.getElementById('loadRecSetupBtn');
+      if (!badge || !titleEl) return;
+
+      // Pick strongest momentum index
+      let bestIndex = 'NIFTY 50';
+      let bestMove = -1;
+      Object.keys(INDEX_SPECS).forEach((name) => {
+        const m = Math.abs(INDEX_SPECS[name].changePct);
+        if (m > bestMove) {
+          bestMove = m;
+          bestIndex = name;
+        }
+      });
+
+      const spec = INDEX_SPECS[bestIndex];
+      const atmStrike = Math.round(spec.ltp / spec.step) * spec.step;
+      const defaultEntry = bestIndex === 'BANK NIFTY' ? 240 : bestIndex === 'SENSEX' ? 280 : 120;
+      const targetPts = bestIndex === 'BANK NIFTY' || bestIndex === 'SENSEX' ? 45 : 35;
+      const slPts = bestIndex === 'BANK NIFTY' || bestIndex === 'SENSEX' ? 22 : 18;
+
+      if (radar.emeraldCount >= 4 && radar.roseCount === 0 && spec.changePct >= 0.35) {
+        currentRecommendedSetup = {
+          index: bestIndex,
+          strike: atmStrike,
+          type: 'CE',
+          entry: defaultEntry,
+          target: defaultEntry + targetPts,
+          sl: defaultEntry - slPts
+        };
+        badge.textContent = 'HIGH PROBABILITY (4/5+ BULLISH)';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
+        subEl.textContent = `Strong Call Confluence • ${bestIndex} (+${spec.changePct}%)`;
+        titleEl.textContent = `BUY ${bestIndex} ${atmStrike} CE`;
+        titleEl.className = 'text-lg sm:text-xl font-extrabold text-emerald-400';
+        levelsEl.textContent = `Suggested Entry: ₹${defaultEntry} | Target: ₹${defaultEntry + targetPts} (+${targetPts} pts) | SL: ₹${defaultEntry - slPts}`;
+        loadBtn.classList.remove('hidden');
+      } else if (radar.roseCount >= 4 && spec.changePct <= -0.35) {
+        currentRecommendedSetup = {
+          index: bestIndex,
+          strike: atmStrike,
+          type: 'PE',
+          entry: defaultEntry,
+          target: defaultEntry + targetPts,
+          sl: defaultEntry - slPts
+        };
+        badge.textContent = 'HIGH PROBABILITY (4/5+ BEARISH)';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800';
+        subEl.textContent = `Strong Put Confluence • ${bestIndex} (${spec.changePct}%)`;
+        titleEl.textContent = `BUY ${bestIndex} ${atmStrike} PE`;
+        titleEl.className = 'text-lg sm:text-xl font-extrabold text-rose-400';
+        levelsEl.textContent = `Suggested Entry: ₹${defaultEntry} | Target: ₹${defaultEntry + targetPts} (+${targetPts} pts) | SL: ₹${defaultEntry - slPts}`;
+        loadBtn.classList.remove('hidden');
+      } else {
+        currentRecommendedSetup = null;
+        badge.textContent = 'TRAP FILTER ACTIVE • NO TRADE';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800';
+        subEl.textContent = `Confluence: ${radar.emeraldCount} Bullish / ${radar.roseCount} Bearish (Needs 4/5+ Alignment)`;
+        titleEl.textContent = 'NO TRADE — WAIT FOR 4/5 FACTOR ALIGNMENT';
+        titleEl.className = 'text-lg sm:text-xl font-extrabold text-amber-300';
+        levelsEl.textContent = 'Sideways/mixed market detected. Filtering out low-probability setups to protect win-rate.';
+        loadBtn.classList.add('hidden');
+      }
+    }
+
+    function applyRecommendedSetup() {
+      if (!currentRecommendedSetup) return;
+      document.getElementById('sigIndex').value = currentRecommendedSetup.index;
+      document.getElementById('sigStrike').value = currentRecommendedSetup.strike;
+      document.getElementById('sigType').value = currentRecommendedSetup.type;
+      document.getElementById('sigEntry').value = currentRecommendedSetup.entry;
+      document.getElementById('sigTarget').value = currentRecommendedSetup.target;
+      document.getElementById('sigSl').value = currentRecommendedSetup.sl;
     }
 
     function renderFiveFactorRadar() {
       const radar = computeFiveFactorRadar();
+      updateRecommendedTradeCard(radar);
+
       const toneMap = {
         emerald: 'bg-emerald-50 border-emerald-200 text-emerald-900',
         amber: 'bg-amber-50 border-amber-200 text-amber-900',
@@ -1067,6 +1176,8 @@ Login now to view live 5-Factor Market Radar and auto-tracked F&O trades.`;
           }
         }
       });
+
+      return radar;
     }
 
     async function updateManualRadarCues() {
@@ -1080,11 +1191,10 @@ Login now to view live 5-Factor Market Radar and auto-tracked F&O trades.`;
       await pushCloudSignalState();
     }
 
-    // ==================== LIVE SMARTAPI + CLOUD CLIENT STATUS POLLING ====================
+    // ==================== LIVE SMARTAPI + AUTO SAFE PROFIT-LOCK ENGINE ====================
     async function pollLiveMarket() {
       await pullCloudSignalState();
 
-      // If client is logged in, re-verify latest suspend/plan status from cloud every 3.5s
       if (loggedInClientPhone && !isAdminUnlocked) {
         const latestCloudClient = await fetchCloudClientByPhone(loggedInClientPhone);
         if (latestCloudClient) {
@@ -1118,13 +1228,26 @@ Login now to view live 5-Factor Market Radar and auto-tracked F&O trades.`;
 
           badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800';
           badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-ping"></span>LIVE FEED: CONNECTED';
-          if (notice) notice.textContent = 'SmartAPI Live Feed + 5-Factor Radar + Cloud Suspend Sync Active.';
+          if (notice) notice.textContent = 'SmartAPI Live Feed + Dynamic Target Profit-Lock Engine Active.';
+
+          const radar = renderFiveFactorRadar();
 
           if (state.activeSignal && data.option && data.option.ltp > 0) {
             latestOptionQuote = data.option;
             const liveOptLtp = Number(data.option.ltp);
-            state.activeSignal.ltp = liveOptLtp;
-            state.activeSignal.exchangeSymbol = data.option.tradingsymbol || '';
+            const sig = state.activeSignal;
+            sig.ltp = liveOptLtp;
+            sig.exchangeSymbol = data.option.tradingsymbol || '';
+
+            // Auto Safe Profit-Lock: If trade is up >= +15 pts in profit AND market turns risky, dynamically lower target to lock safe profit!
+            const profitPts = liveOptLtp - sig.entry;
+            if (isAdminUnlocked && profitPts >= 15 && radar.isRiskyNow && !sig.safeExitTriggered) {
+              sig.safeExitTriggered = true;
+              sig.target = liveOptLtp;
+              sig.safeExitNote = `🛡️ SAFE PROFIT EXIT ALERT: Market risk detected! Original target revised to ₹${liveOptLtp.toFixed(2)} (+${profitPts.toFixed(1)} pts) — Exit safely in profit now!`;
+              await pushCloudSignalState();
+            }
+
             saveState();
 
             const syncBadge = document.getElementById('adminOptionSyncBadge');
@@ -1135,11 +1258,11 @@ Login now to view live 5-Factor Market Radar and auto-tracked F&O trades.`;
             }
 
             if (isAdminUnlocked && !autoSettleLock) {
-              if (liveOptLtp >= state.activeSignal.target) {
+              if (liveOptLtp >= sig.target) {
                 autoSettleLock = true;
-                bookTradeResult('TARGET HIT (AUTO)');
+                bookTradeResult(sig.safeExitTriggered ? 'SAFE PROFIT EXIT (AUTO)' : 'TARGET HIT (AUTO)');
                 autoSettleLock = false;
-              } else if (liveOptLtp <= state.activeSignal.sl) {
+              } else if (liveOptLtp <= sig.sl) {
                 autoSettleLock = true;
                 bookTradeResult('SL HIT (AUTO)');
                 autoSettleLock = false;
@@ -1167,8 +1290,8 @@ Login now to view live 5-Factor Market Radar and auto-tracked F&O trades.`;
     function switchRole(role) {
       const clientView = document.getElementById('clientView');
       const adminView = document.getElementById('adminView');
-      const navClient = document.getElementById('navClientBtn');
-      const navAdmin = document.getElementById('navAdminBtn');
+      const navClientBadge = document.getElementById('navClientBadge');
+      const navAdminBtn = document.getElementById('navAdminBtn');
 
       if (role === 'admin') {
         if (!isAdminUnlocked) {
@@ -1177,14 +1300,15 @@ Login now to view live 5-Factor Market Radar and auto-tracked F&O trades.`;
         }
         clientView.classList.add('hidden');
         adminView.classList.remove('hidden');
-        navAdmin.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-white';
-        navClient.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700';
+        navClientBadge.classList.add('hidden');
+        navAdminBtn.classList.remove('hidden');
+        navAdminBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-white';
         renderAdminWorkspace();
       } else {
         adminView.classList.add('hidden');
         clientView.classList.remove('hidden');
-        navClient.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-white';
-        navAdmin.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700';
+        navClientBadge.classList.remove('hidden');
+        navAdminBtn.classList.add('hidden');
         if (loggedInClientPhone) renderClientDashboard();
       }
     }
@@ -1220,15 +1344,6 @@ Login now to view live 5-Factor Market Radar and auto-tracked F&O trades.`;
       switchRole('client');
     }
 
-    function toggleQuickMenu(e) {
-      e.stopPropagation();
-      document.getElementById('quickMenuDropdown').classList.toggle('hidden');
-    }
-    function closeQuickMenu() {
-      document.getElementById('quickMenuDropdown').classList.add('hidden');
-    }
-    document.addEventListener('click', closeQuickMenu);
-
     function closeModal(id) {
       document.getElementById(id).classList.remove('open');
     }
@@ -1240,7 +1355,6 @@ Login now to view live 5-Factor Market Radar and auto-tracked F&O trades.`;
       const pass = document.getElementById('loginPass').value.trim();
       const err = document.getElementById('loginError');
 
-      // Check cloud first so newly created/updated/suspended IDs work from any phone
       const cloudClient = await fetchCloudClientByPhone(phone);
       let client = cloudClient || state.clients.find((c) => c.phone === phone);
 
@@ -1284,7 +1398,6 @@ Login now to view live 5-Factor Market Radar and auto-tracked F&O trades.`;
 
       const access = getClientAccessStatus(client);
 
-      // Instant auto-kickout if Admin clicked Suspend or Trial/30-days expired
       if (access.loginBlocked) {
         logoutClient();
         const err = document.getElementById('loginError');
@@ -1333,9 +1446,11 @@ Login now to view live 5-Factor Market Radar and auto-tracked F&O trades.`;
       const noTradeBox = document.getElementById('cNoTradeBox');
       const activeTradeBox = document.getElementById('cActiveTradeBox');
       const sigBadge = document.getElementById('cSignalStateBadge');
+      const safeExitBanner = document.getElementById('cSafeExitBanner');
 
       if (!access.allowed) {
         radarSection.classList.add('hidden');
+        safeExitBanner.classList.add('hidden');
         sigBadge.textContent = 'LOCKED (9 AM – 4 PM)';
         sigBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700';
         noTradeBox.classList.remove('hidden');
@@ -1346,18 +1461,28 @@ Login now to view live 5-Factor Market Radar and auto-tracked F&O trades.`;
         renderFiveFactorRadar();
 
         if (!state.activeSignal) {
+          safeExitBanner.classList.add('hidden');
           sigBadge.textContent = 'SCANNING';
           sigBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600';
           noTradeBox.classList.remove('hidden');
-          noTradeBox.innerHTML = `<p class="text-sm font-semibold text-slate-700">Scanning High-Probability Institutional Setups...</p><p class="text-xs text-slate-500 mt-1">Your live signal with exact entry, target, stop-loss, and capital-matched lot size will appear here automatically.</p>`;
+          noTradeBox.innerHTML = `<p class="text-sm font-semibold text-slate-700">Scanning High-Probability Institutional Setups (35–45 Pts Target)...</p><p class="text-xs text-slate-500 mt-1">Your live signal with exact entry, dynamic target, stop-loss, and capital-matched lot size will appear here automatically.</p>`;
           activeTradeBox.classList.add('hidden');
         } else {
           const sig = state.activeSignal;
           const alloc = calculateLotsForCapital(client.capital, sig.index, sig.entry);
           const livePnl = Math.round((sig.ltp - sig.entry) * alloc.qty);
 
-          sigBadge.textContent = 'LIVE AUTO TRADE';
-          sigBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
+          if (sig.safeExitNote) {
+            safeExitBanner.textContent = sig.safeExitNote;
+            safeExitBanner.classList.remove('hidden');
+            sigBadge.textContent = 'SAFE EXIT ALERT';
+            sigBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900';
+          } else {
+            safeExitBanner.classList.add('hidden');
+            sigBadge.textContent = 'LIVE AUTO TRADE';
+            sigBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
+          }
+
           noTradeBox.classList.add('hidden');
           activeTradeBox.classList.remove('hidden');
 
@@ -1367,6 +1492,7 @@ Login now to view live 5-Factor Market Radar and auto-tracked F&O trades.`;
           document.getElementById('cTradeQtyDisplay').textContent = `${alloc.lots} Lots (${alloc.qty} Qty)`;
           document.getElementById('cTradeEntry').textContent = `₹${sig.entry.toFixed(2)}`;
           document.getElementById('cTradeLtp').textContent = `₹${sig.ltp.toFixed(2)}`;
+          document.getElementById('cTradeTargetLabel').textContent = sig.safeExitTriggered ? 'Revised Safe Exit' : 'Target (Dynamic)';
           document.getElementById('cTradeTarget').textContent = `₹${sig.target.toFixed(2)}`;
           document.getElementById('cTradeSl').textContent = `₹${sig.sl.toFixed(2)}`;
 
@@ -1406,7 +1532,7 @@ Login now to view live 5-Factor Market Radar and auto-tracked F&O trades.`;
       }
     }
 
-    // ==================== ADMIN WORKSPACE & SIGNAL ENGINE ====================
+    // ==================== ADMIN WORKSPACE & DYNAMIC TARGET ENGINE ====================
     function renderAdminWorkspace() {
       document.getElementById('adminClientCount').textContent = state.clients.length;
       if (state.radarCues) {
@@ -1452,6 +1578,17 @@ Login now to view live 5-Factor Market Radar and auto-tracked F&O trades.`;
       const atm = Math.round(spec.ltp / spec.step) * spec.step;
       document.getElementById('sigStrike').value = atm;
       document.getElementById('sigType').value = spec.changePct >= 0 ? 'CE' : 'PE';
+      autoCalcTargetSlFromEntry();
+    }
+
+    function autoCalcTargetSlFromEntry() {
+      const entry = Number(document.getElementById('sigEntry').value);
+      const indexName = document.getElementById('sigIndex').value;
+      if (!entry || entry <= 0) return;
+      const ptsTarget = indexName === 'BANK NIFTY' || indexName === 'SENSEX' ? 45 : 35;
+      const ptsSl = indexName === 'BANK NIFTY' || indexName === 'SENSEX' ? 22 : 18;
+      document.getElementById('sigTarget').value = Number((entry + ptsTarget).toFixed(2));
+      document.getElementById('sigSl').value = Math.max(5, Number((entry - ptsSl).toFixed(2)));
     }
 
     function autoPickBestIndex() {
@@ -1483,7 +1620,10 @@ Login now to view live 5-Factor Market Radar and auto-tracked F&O trades.`;
         entry,
         ltp: entry,
         target,
+        originalTarget: target,
         sl,
+        safeExitTriggered: false,
+        safeExitNote: '',
         exchangeSymbol: '',
         publishedAt: new Date().toLocaleTimeString('en-IN')
       };
@@ -1507,8 +1647,10 @@ Login now to view live 5-Factor Market Radar and auto-tracked F&O trades.`;
 
       const sig = state.activeSignal;
       const pts = (sig.ltp - sig.entry).toFixed(2);
-      pill.textContent = 'LIVE CLOUD SIGNAL';
-      pill.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
+      pill.textContent = sig.safeExitTriggered ? 'SAFE PROFIT EXIT ACTIVE' : 'LIVE CLOUD SIGNAL';
+      pill.className = sig.safeExitTriggered
+        ? 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900'
+        : 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
       box.classList.remove('hidden');
 
       document.getElementById('adminTrackerTitle').textContent = `${sig.index} ${sig.strike} ${sig.type} (Entry ₹${sig.entry} | Tgt ₹${sig.target} | SL ₹${sig.sl})`;
@@ -1516,9 +1658,47 @@ Login now to view live 5-Factor Market Radar and auto-tracked F&O trades.`;
       if (document.activeElement !== ltpInput) {
         ltpInput.value = sig.ltp;
       }
+      const dynTargetInput = document.getElementById('adminDynamicTargetInput');
+      if (dynTargetInput && document.activeElement !== dynTargetInput) {
+        dynTargetInput.value = sig.target;
+      }
       const ptsEl = document.getElementById('adminTrackerPoints');
       ptsEl.textContent = `${pts >= 0 ? '+' : ''}${pts} pts`;
       ptsEl.className = `text-lg font-extrabold font-mono-num ${pts >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+    }
+
+    async function applyDynamicTargetRevision() {
+      if (!state.activeSignal) return;
+      const newTarget = Number(document.getElementById('adminDynamicTargetInput').value);
+      if (!newTarget || newTarget <= 0) return;
+
+      const sig = state.activeSignal;
+      sig.target = newTarget;
+      const diffFromEntry = (newTarget - sig.entry).toFixed(1);
+      if (newTarget < (sig.originalTarget || newTarget)) {
+        sig.safeExitTriggered = true;
+        sig.safeExitNote = `🛡️ SAFE PROFIT EXIT ALERT: Market risk detected! Target revised to ₹${newTarget.toFixed(2)} (${diffFromEntry >= 0 ? '+' : ''}${diffFromEntry} pts) — Book profit safely!`;
+      } else {
+        sig.safeExitTriggered = false;
+        sig.safeExitNote = `🚀 TARGET EXTENDED: Strong momentum! Target upgraded to ₹${newTarget.toFixed(2)} (+${diffFromEntry} pts).`;
+      }
+
+      saveState();
+      renderAdminSignalTracker();
+      await pushCloudSignalState();
+    }
+
+    async function triggerSafeProfitExitAlert() {
+      if (!state.activeSignal) return;
+      const sig = state.activeSignal;
+      const exitPrice = sig.ltp;
+      const pts = (exitPrice - sig.entry).toFixed(1);
+      sig.target = exitPrice;
+      sig.safeExitTriggered = true;
+      sig.safeExitNote = `🛡️ SAFE EXIT ALERT: Market turning risky! Exit safely at ₹${exitPrice.toFixed(2)} (${pts >= 0 ? '+' : ''}${pts} pts locked).`;
+      saveState();
+      renderAdminSignalTracker();
+      await pushCloudSignalState();
     }
 
     async function updateLiveLtp(val) {
@@ -1735,7 +1915,7 @@ Login now to view live 5-Factor Market Radar and auto-tracked F&O trades.`;
 
     // ==================== INITIALIZATION & CLOCK ====================
     (async () => {
-      await checkMagicUrlActivation();
+      await checkUrlParamsOnLoad();
       setInterval(() => {
         const clock = document.getElementById('istClock');
         if (clock) clock.textContent = getIstDateInfo().timeFormatted;
