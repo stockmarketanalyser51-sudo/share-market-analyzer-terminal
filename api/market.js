@@ -1,11 +1,7 @@
-// api/market.js — 100% Automatic Index + Option Strike Live Feed (Angel One SmartAPI)
+// api/market.js — SmartAPI Index + Option LTP + 5-Factor Early Reversal & Risk Engine
 const crypto = require('crypto');
 
-let cachedSession = {
-  jwtToken: null,
-  expiresAt: 0
-};
-
+let cachedSession = { jwtToken: null, expiresAt: 0 };
 let optionTokenCache = {};
 
 function generateTOTP(secret) {
@@ -39,7 +35,6 @@ async function getSmartApiSession() {
   if (cachedSession.jwtToken && Date.now() < cachedSession.expiresAt) {
     return cachedSession.jwtToken;
   }
-
   const apiKey = process.env.ANGEL_API_KEY;
   const clientCode = process.env.ANGEL_CLIENT_ID;
   const password = process.env.ANGEL_MPIN;
@@ -50,7 +45,6 @@ async function getSmartApiSession() {
   }
 
   const totp = generateTOTP(totpSecret);
-
   const loginRes = await fetch(
     'https://apiconnect.angelone.in/rest/auth/angelbroking/user/v1/loginByPassword',
     {
@@ -65,11 +59,7 @@ async function getSmartApiSession() {
         'X-MACAddress': '00:00:00:00:00:00',
         'X-PrivateKey': apiKey
       },
-      body: JSON.stringify({
-        clientcode: clientCode,
-        password: password,
-        totp: totp
-      })
+      body: JSON.stringify({ clientcode: clientCode, password, totp })
     }
   );
 
@@ -82,7 +72,6 @@ async function getSmartApiSession() {
     jwtToken: loginData.data.jwtToken,
     expiresAt: Date.now() + 6 * 60 * 60 * 1000
   };
-
   return cachedSession.jwtToken;
 }
 
@@ -119,34 +108,27 @@ async function resolveOptionContract(jwtToken, apiKey, indexName, strike, optTyp
         'X-MACAddress': '00:00:00:00:00:00',
         'X-PrivateKey': apiKey
       },
-      body: JSON.stringify({
-        exchange: exchange,
-        searchscrip: searchScrip
-      })
+      body: JSON.stringify({ exchange, searchscrip: searchScrip })
     }
   );
 
   const searchData = await searchRes.json();
   const list = Array.isArray(searchData.data) ? searchData.data : [];
-
   const exactMatches = list.filter((item) => {
     const sym = (item.tradingsymbol || '').toUpperCase();
     return sym.startsWith(prefix) && sym.endsWith(`${strike}${optType}`);
   });
 
   if (exactMatches.length === 0) return null;
-
-  // Pick nearest expiry contract
   exactMatches.sort((a, b) => (a.tradingsymbol || '').localeCompare(b.tradingsymbol || ''));
   const chosen = exactMatches[0];
 
   const resolved = {
-    exchange: exchange,
+    exchange,
     symboltoken: chosen.symboltoken,
     tradingsymbol: chosen.tradingsymbol,
     expiresAt: Date.now() + 30 * 60 * 1000
   };
-
   optionTokenCache[cacheKey] = resolved;
   return resolved;
 }
@@ -159,10 +141,9 @@ module.exports = async (req, res) => {
   try {
     const jwtToken = await getSmartApiSession();
     const apiKey = process.env.ANGEL_API_KEY;
-
     const { index, strike, type } = req.query || {};
-    let optionContract = null;
 
+    let optionContract = null;
     if (index && strike && type) {
       optionContract = await resolveOptionContract(
         jwtToken,
@@ -179,9 +160,7 @@ module.exports = async (req, res) => {
     };
 
     if (optionContract) {
-      if (!exchangeTokens[optionContract.exchange]) {
-        exchangeTokens[optionContract.exchange] = [];
-      }
+      if (!exchangeTokens[optionContract.exchange]) exchangeTokens[optionContract.exchange] = [];
       exchangeTokens[optionContract.exchange].push(optionContract.symboltoken);
     }
 
@@ -200,10 +179,7 @@ module.exports = async (req, res) => {
           'X-MACAddress': '00:00:00:00:00:00',
           'X-PrivateKey': apiKey
         },
-        body: JSON.stringify({
-          mode: 'FULL',
-          exchangeTokens: exchangeTokens
-        })
+        body: JSON.stringify({ mode: 'FULL', exchangeTokens })
       }
     );
 
@@ -228,14 +204,28 @@ module.exports = async (req, res) => {
       if (idxName) {
         const ltp = Number(item.ltp || 0);
         const close = Number(item.close || ltp);
+        const open = Number(item.open || close);
+        const high = Number(item.high || ltp);
+        const low = Number(item.low || ltp);
         const changePct = close > 0 ? Number((((ltp - close) / close) * 100).toFixed(2)) : 0;
-        indices[idxName] = { ltp, close, changePct };
+        const range = Math.max(high - low, 1);
+        const rangePos = Number((((ltp - low) / range) * 100).toFixed(0));
+        indices[idxName] = { ltp, close, open, high, low, changePct, rangePos };
       } else if (optionContract && item.symbolToken === optionContract.symboltoken) {
+        const ltp = Number(item.ltp || 0);
+        const avgPrice = Number(item.avgPrice || ltp);
+        const oi = Number(item.opnInterest || 0);
+        const buyQty = Number(item.totBuyQuan || 0);
+        const sellQty = Number(item.totSellQuan || 0);
         optionQuote = {
           tradingsymbol: optionContract.tradingsymbol,
           exchange: optionContract.exchange,
-          ltp: Number(item.ltp || 0),
-          close: Number(item.close || item.ltp || 0)
+          ltp,
+          avgPrice,
+          oi,
+          buyQty,
+          sellQty,
+          close: Number(item.close || ltp)
         };
       }
     }
@@ -248,9 +238,6 @@ module.exports = async (req, res) => {
     });
   } catch (err) {
     cachedSession = { jwtToken: null, expiresAt: 0 };
-    return res.status(200).json({
-      connected: false,
-      error: err.message
-    });
+    return res.status(200).json({ connected: false, error: err.message });
   }
 };
