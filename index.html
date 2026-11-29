@@ -75,16 +75,8 @@
       letter-spacing: 0.5px;
     }
 
-    .brand-title {
-      font-size: 17px;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .brand-sub {
-      font-size: 12px;
-      color: var(--muted);
-    }
+    .brand-title { font-size: 17px; font-weight: 700; color: var(--text); }
+    .brand-sub { font-size: 12px; color: var(--muted); }
 
     .top-actions {
       display: flex;
@@ -137,32 +129,15 @@
       cursor: pointer;
       border: 1px solid transparent;
       transition: background 0.15s ease, border-color 0.15s ease;
+      text-decoration: none;
     }
 
-    .btn-primary {
-      background: var(--primary);
-      color: #ffffff;
-    }
-
+    .btn-primary { background: var(--primary); color: #ffffff; }
     .btn-primary:hover { background: var(--primary-hover); }
-
-    .btn-secondary {
-      background: var(--surface);
-      color: var(--text);
-      border-color: var(--border);
-    }
-
+    .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border); }
     .btn-secondary:hover { background: var(--surface-subtle); }
-
-    .btn-green {
-      background: var(--green);
-      color: #ffffff;
-    }
-
-    .btn-sm {
-      padding: 6px 11px;
-      font-size: 12px;
-    }
+    .btn-green { background: var(--green); color: #ffffff; }
+    .btn-sm { padding: 6px 11px; font-size: 12px; }
 
     .container {
       max-width: 1180px;
@@ -228,24 +203,11 @@
       flex-wrap: wrap;
     }
 
-    .card-title {
-      font-size: 16px;
-      font-weight: 700;
-    }
+    .card-title { font-size: 16px; font-weight: 700; }
+    .card-sub { font-size: 13px; color: var(--muted); }
 
-    .card-sub {
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    .login-box {
-      max-width: 440px;
-      margin: 28px auto;
-    }
-
-    .form-group {
-      margin-bottom: 14px;
-    }
+    .login-box { max-width: 440px; margin: 24px auto; }
+    .form-group { margin-bottom: 14px; }
 
     label {
       display: block;
@@ -362,24 +324,17 @@
       font-weight: 700;
     }
 
-    .badge-active {
-      background: var(--primary-soft);
-      color: var(--primary);
-    }
+    .badge-active { background: var(--primary-soft); color: var(--primary); }
+    .badge-target { background: var(--green-soft); color: var(--green); }
+    .badge-sl { background: var(--red-soft); color: var(--red); }
+    .badge-recovery { background: var(--amber-soft); color: var(--amber); }
 
-    .badge-target {
-      background: var(--green-soft);
-      color: var(--green);
-    }
+    .lead-box { max-width: 780px; margin: 24px auto 0; }
 
-    .badge-sl {
-      background: var(--red-soft);
-      color: var(--red);
-    }
-
-    .badge-recovery {
-      background: var(--amber-soft);
-      color: var(--amber);
+    .disclaimer {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 12px;
     }
 
     #confettiLayer {
@@ -418,7 +373,7 @@
         <div class="brand-mark">SMA</div>
         <div>
           <div class="brand-title">Share Market Analyzer</div>
-          <div class="brand-sub" id="sessionSub">F&amp;O Execution Terminal • Daily Session Active</div>
+          <div class="brand-sub">F&amp;O Execution Terminal • Daily Session Active</div>
         </div>
       </div>
 
@@ -460,7 +415,7 @@
       </form>
     </section>
 
-    <!-- ADMIN LOGIN VIEW (Only shown when not on a client link) -->
+    <!-- ADMIN LOGIN VIEW -->
     <section class="card login-box hidden" id="adminLoginView">
       <div class="card-header">
         <div>
@@ -492,7 +447,7 @@
           <div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <span class="card-title" id="tradeSymbolTitle">SENSEX 83300 PE</span>
-              <span class="badge badge-active" id="tradeTypeBadge">PRIMARY SIGNAL</span>
+              <span class="badge badge-active" id="tradeTypeBadge">ACTIVE SIGNAL</span>
             </div>
             <div class="card-sub" id="tradeMetaSub">Segment: SENSEX • 1 Lot = 20 Qty</div>
           </div>
@@ -542,7 +497,7 @@
             </div>
           </div>
           <div style="margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-            <span class="card-sub" id="executionNote">Updating your buy price or lots recalculates your live P&amp;L and displayed quantity.</span>
+            <span class="card-sub">Updating your buy price or lots recalculates your live P&amp;L and displayed quantity.</span>
             <button class="btn btn-primary" type="button" id="btnSaveExecution">Save Execution</button>
           </div>
         </div>
@@ -643,6 +598,50 @@
         </form>
       </div>
     </section>
+
+    <!-- AD CAMPAIGN LEAD CAPTURE SECTION -->
+    <section class="card lead-box" id="adLeadSection">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Request Desk Callback &amp; Trial Access</div>
+          <div class="card-sub">Share Market Analyzer • +91 83560 79521 • stockmarketanalyser51@gmail.com</div>
+        </div>
+      </div>
+
+      <form id="adLeadForm" action="https://formsubmit.co/stockmarketanalyser51@gmail.com" method="POST">
+        <input type="hidden" name="_subject" value="New Ad Lead - Share Market Analyzer" />
+        <input type="hidden" name="_captcha" value="false" />
+        <div class="two-col">
+          <div class="form-group">
+            <label for="leadName">Full Name</label>
+            <input id="leadName" name="name" type="text" placeholder="Your full name" required />
+          </div>
+          <div class="form-group">
+            <label for="leadPhone">Mobile Number (10 Digits)</label>
+            <input id="leadPhone" name="phone" type="tel" maxlength="10" placeholder="10-digit mobile number" required />
+          </div>
+          <div class="form-group">
+            <label for="leadCapital">Trading Capital (₹)</label>
+            <input id="leadCapital" name="capital" type="text" placeholder="e.g. ₹30,000" required />
+          </div>
+          <div class="form-group">
+            <label for="leadSegment">Segment / Experience</label>
+            <select id="leadSegment" name="segment">
+              <option value="Fresher / Beginner">Fresher / Beginner</option>
+              <option value="NIFTY 50 F&O">NIFTY 50 F&amp;O</option>
+              <option value="BANK NIFTY F&O">BANK NIFTY F&amp;O</option>
+              <option value="SENSEX F&O">SENSEX F&amp;O</option>
+              <option value="FINNIFTY / MIDCAP">FINNIFTY / MIDCAP</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn btn-primary" type="submit">Submit Inquiry</button>
+          <button class="btn btn-green" type="button" id="btnLeadWhatsApp">Send on WhatsApp</button>
+        </div>
+        <p class="disclaimer">Trading in Futures &amp; Options involves substantial market risk. Market figures depend on live exchange movement.</p>
+      </form>
+    </section>
   </main>
 
   <script>
@@ -655,7 +654,8 @@
     };
 
     const ADMIN_PASSCODE = "sam@4879";
-    const STORAGE_KEY = "sma_prod_terminal_v1";
+    const WHATSAPP_NUMBER = "918356079521";
+    const STORAGE_KEY = "sma_prod_terminal_v2";
 
     function todayKey() {
       const d = new Date();
@@ -801,15 +801,13 @@
       const spotPrice = state.spots[nextSegment]?.ltp || 24250;
       const atmStrike = Math.round(spotPrice / 100) * 100;
       const entry = 140.00;
-      const target = 165.00;
-      const sl = 122.00;
       return {
         id: "trd_rec_" + Date.now(),
         symbol: `${nextSegment} ${atmStrike} CE`,
         segment: nextSegment,
         entry,
-        target,
-        sl,
+        target: 165.00,
+        sl: 122.00,
         lots: prevTrade.lots || 1,
         clientBuyPrice: entry,
         ltp: entry,
@@ -881,8 +879,7 @@
       try {
         const res = await fetch("/api/market", { cache: "no-store" });
         if (!res.ok) return null;
-        const data = await res.json();
-        return data || null;
+        return await res.json();
       } catch (err) {
         return null;
       }
@@ -946,6 +943,7 @@
       const adminLoginView = document.getElementById("adminLoginView");
       const clientPortalView = document.getElementById("clientPortalView");
       const adminPortalView = document.getElementById("adminPortalView");
+      const adLeadSection = document.getElementById("adLeadSection");
 
       if (isClientOnlyLink) {
         btnAdmin.classList.add("hidden");
@@ -965,17 +963,21 @@
 
       if (adminAuthed && !isClientOnlyLink) {
         adminPortalView.classList.remove("hidden");
+        adLeadSection.classList.add("hidden");
         btnLogout.classList.remove("hidden");
         btnAdmin.classList.add("hidden");
         renderAdmin();
       } else if (showingAdminLogin) {
         adminLoginView.classList.remove("hidden");
+        adLeadSection.classList.add("hidden");
       } else if (client) {
         clientPortalView.classList.remove("hidden");
+        adLeadSection.classList.add("hidden");
         btnLogout.classList.remove("hidden");
         renderClientPortal(client);
       } else {
         clientLoginView.classList.remove("hidden");
+        adLeadSection.classList.remove("hidden");
         if (isClientOnlyLink) {
           const phoneInput = document.getElementById("clientPhoneInput");
           if (!phoneInput.value) phoneInput.value = lockedClientPhone;
@@ -1219,6 +1221,17 @@
 
     document.getElementById("btnRefreshAdmin").addEventListener("click", () => {
       syncMarketTick();
+    });
+
+    document.getElementById("btnLeadWhatsApp").addEventListener("click", () => {
+      const name = document.getElementById("leadName").value.trim() || "Client";
+      const phone = document.getElementById("leadPhone").value.trim() || "Not provided";
+      const cap = document.getElementById("leadCapital").value.trim() || "Not provided";
+      const seg = document.getElementById("leadSegment").value;
+      const text = encodeURIComponent(
+        `Hello Share Market Analyzer,\nName: ${name}\nMobile: ${phone}\nCapital: ${cap}\nSegment: ${seg}`
+      );
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${text}`, "_blank", "noopener,noreferrer");
     });
 
     renderAll();
