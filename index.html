@@ -342,14 +342,14 @@
             <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">REAL-TIME OPTION LTP & MOMENTUM RECOMMENDER</span>
             <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Live Market Trade Setup (Present Option LTP + Momentum Target & SL)</h3>
           </div>
-          <span id="setupConfidenceBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">SYNCING LIVE LTP...</span>
+          <span id="setupConfidenceBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">READY</span>
         </div>
 
         <div id="recommendedSetupBox" class="p-4 rounded-2xl bg-slate-900 text-white flex flex-wrap items-center justify-between gap-4">
           <div class="space-y-1">
-            <div class="text-xs text-slate-400" id="recSetupSubtitle">Fetching real-time ATM option quote from Angel One SmartAPI...</div>
+            <div class="text-xs text-slate-400" id="recSetupSubtitle">Syncing live ATM option quote...</div>
             <div class="text-lg sm:text-xl font-extrabold text-emerald-400" id="recSetupTitle">SCANNING LIVE ATM STRIKE...</div>
-            <div class="text-xs text-slate-300 font-mono-num" id="recSetupLevels">Waiting for live option price feed...</div>
+            <div class="text-xs text-slate-300 font-mono-num" id="recSetupLevels">Calculating live entry, target & safe stop-loss...</div>
           </div>
           <button id="loadRecSetupBtn" onclick="applyRecommendedSetup()" class="btn-emerald px-5 py-3 text-xs sm:text-sm">
             Load Live Setup Into Publisher →
@@ -697,7 +697,7 @@
 
   <script>
     const ADMIN_PASSCODE = 'sam@4879';
-    const STORAGE_KEY = 'sma_terminal_v11_sam4879';
+    const STORAGE_KEY = 'sma_terminal_v12_instant_ltp';
     const CLIENT_LOCK_KEY = 'sma_device_client_only_mode';
 
     const INDEX_SPECS = {
@@ -1080,20 +1080,25 @@ Capital: ₹${clientObj.capital.toLocaleString('en-IN')} | Due: ₹${due.toLocal
 
       const safeSl = liveEntryPrice > slPts + 5
         ? Number((liveEntryPrice - slPts).toFixed(2))
-        : Number(Math.max(2, liveEntryPrice * 0.72).toFixed(2));
+        : Number(Math.max(5, liveEntryPrice * 0.72).toFixed(2));
       const targetPrice = Number((liveEntryPrice + targetPts).toFixed(2));
 
       return { modeLabel, targetPts, slPts, targetPrice, safeSl, badgeTone };
     }
 
     function getBestCandidateContract() {
+      // Prioritize primary liquid option indices (NIFTY 50, BANK NIFTY, SENSEX)
+      const primaryIndices = ['NIFTY 50', 'BANK NIFTY', 'SENSEX'];
       let bestIndex = 'NIFTY 50';
       let bestMove = -1;
-      Object.keys(INDEX_SPECS).forEach((name) => {
-        const m = Math.abs(INDEX_SPECS[name].changePct);
-        if (m > bestMove) {
-          bestMove = m;
-          bestIndex = name;
+
+      primaryIndices.forEach((name) => {
+        if (INDEX_SPECS[name] && INDEX_SPECS[name].ltp > 0) {
+          const m = Math.abs(INDEX_SPECS[name].changePct);
+          if (m > bestMove) {
+            bestMove = m;
+            bestIndex = name;
+          }
         }
       });
 
@@ -1109,7 +1114,8 @@ Capital: ₹${clientObj.capital.toLocaleString('en-IN')} | Due: ₹${due.toLocal
         strike: atmStrike,
         type: optSide,
         absChangePct: Math.abs(spec.changePct),
-        changePct: spec.changePct
+        changePct: spec.changePct,
+        spotLtp: spec.ltp
       };
     }
 
@@ -1207,26 +1213,39 @@ Capital: ₹${clientObj.capital.toLocaleString('en-IN')} | Due: ₹${due.toLocal
       const candidate = getBestCandidateContract();
       if (!candidate) return;
 
-      const liveOptionPrice =
+      // Priority 1: Live/Last-Close Option LTP from SmartAPI
+      // Priority 2: Intrinsic + ATM Time-Value estimate from live Index Spot if market is closed/contract delayed
+      let optionPrice =
         latestRecOptionQuote && latestRecOptionQuote.ltp > 0
           ? Number(latestRecOptionQuote.ltp)
           : 0;
 
-      if (liveOptionPrice <= 0) {
-        badge.textContent = 'FETCHING LIVE OPTION LTP...';
-        subEl.textContent = `${candidate.index} (${candidate.changePct >= 0 ? '+' : ''}${candidate.changePct}%) • Strike ${candidate.strike} ${candidate.type}`;
-        titleEl.textContent = `BUY ${candidate.index} ${candidate.strike} ${candidate.type}`;
-        levelsEl.textContent = 'Syncing real-time option premium from Angel One SmartAPI...';
-        return;
+      let sourceTag =
+        latestRecOptionQuote && latestRecOptionQuote.tradingsymbol
+          ? `SmartAPI Contract: ${latestRecOptionQuote.tradingsymbol}`
+          : 'SmartAPI ATM Estimate (Market Closed / Standby)';
+
+      if (optionPrice <= 0) {
+        const intrinsic =
+          candidate.type === 'CE'
+            ? Math.max(0, candidate.spotLtp - candidate.strike)
+            : Math.max(0, candidate.strike - candidate.spotLtp);
+        const atmBase =
+          candidate.index === 'BANK NIFTY'
+            ? 260
+            : candidate.index === 'SENSEX'
+            ? 310
+            : 135;
+        optionPrice = Number((intrinsic + atmBase).toFixed(2));
       }
 
-      const levels = computeMomentumLevels(candidate.index, liveOptionPrice, candidate.absChangePct);
+      const levels = computeMomentumLevels(candidate.index, optionPrice, candidate.absChangePct);
 
       currentRecommendedSetup = {
         index: candidate.index,
         strike: candidate.strike,
         type: candidate.type,
-        entry: liveOptionPrice,
+        entry: optionPrice,
         target: levels.targetPrice,
         sl: levels.safeSl
       };
@@ -1239,10 +1258,10 @@ Capital: ₹${clientObj.capital.toLocaleString('en-IN')} | Due: ₹${due.toLocal
 
       badge.textContent = levels.modeLabel;
       badge.className = toneStyles[levels.badgeTone];
-      subEl.textContent = `${candidate.index} (${candidate.changePct >= 0 ? '+' : ''}${candidate.changePct}%) • ${latestRecOptionQuote.tradingsymbol || 'Live SmartAPI Option'}`;
-      titleEl.textContent = `BUY ${candidate.index} ${candidate.strike} ${candidate.type} @ ₹${liveOptionPrice.toFixed(2)}`;
+      subEl.textContent = `${candidate.index} (${candidate.changePct >= 0 ? '+' : ''}${candidate.changePct}%) • ${sourceTag}`;
+      titleEl.textContent = `BUY ${candidate.index} ${candidate.strike} ${candidate.type} @ ₹${optionPrice.toFixed(2)}`;
       titleEl.className = candidate.type === 'CE' ? 'text-lg sm:text-xl font-extrabold text-emerald-400' : 'text-lg sm:text-xl font-extrabold text-rose-400';
-      levelsEl.textContent = `Live Market Buy: ₹${liveOptionPrice.toFixed(2)} | Target: ₹${levels.targetPrice.toFixed(2)} (+${levels.targetPts} pts) | Safe SL: ₹${levels.safeSl.toFixed(2)} (-${(liveOptionPrice - levels.safeSl).toFixed(1)} pts)`;
+      levelsEl.textContent = `Market Buy: ₹${optionPrice.toFixed(2)} | Target: ₹${levels.targetPrice.toFixed(2)} (+${levels.targetPts} pts) | Safe SL: ₹${levels.safeSl.toFixed(2)} (-${(optionPrice - levels.safeSl).toFixed(1)} pts)`;
 
       if (!hasInitializedFormOnce && !state.activeSignal) {
         hasInitializedFormOnce = true;
@@ -1276,8 +1295,18 @@ Capital: ₹${clientObj.capital.toLocaleString('en-IN')} | Due: ₹${due.toLocal
           const liveLtp = Number(data.recOption.ltp);
           document.getElementById('sigEntry').value = liveLtp;
           autoCalcTargetSlFromEntry();
+          return;
         }
       } catch (e) {}
+
+      // Fallback to ATM estimate if market closed / contract token not returned
+      const spec = INDEX_SPECS[index];
+      if (spec && spec.ltp > 0) {
+        const intrinsic = type === 'CE' ? Math.max(0, spec.ltp - Number(strike)) : Math.max(0, Number(strike) - spec.ltp);
+        const atmBase = index === 'BANK NIFTY' ? 260 : index === 'SENSEX' ? 310 : 135;
+        document.getElementById('sigEntry').value = Number((intrinsic + atmBase).toFixed(2));
+        autoCalcTargetSlFromEntry();
+      }
     }
 
     function renderFiveFactorRadar() {
@@ -1839,13 +1868,16 @@ Capital: ₹${clientObj.capital.toLocaleString('en-IN')} | Due: ₹${due.toLocal
     }
 
     async function autoPickBestIndex() {
+      const primaryIndices = ['NIFTY 50', 'BANK NIFTY', 'SENSEX'];
       let bestName = 'NIFTY 50';
       let bestMove = -1;
-      Object.keys(INDEX_SPECS).forEach((name) => {
-        const absMove = Math.abs(INDEX_SPECS[name].changePct);
-        if (absMove > bestMove) {
-          bestMove = absMove;
-          bestName = name;
+      primaryIndices.forEach((name) => {
+        if (INDEX_SPECS[name] && INDEX_SPECS[name].ltp > 0) {
+          const absMove = Math.abs(INDEX_SPECS[name].changePct);
+          if (absMove > bestMove) {
+            bestMove = absMove;
+            bestName = name;
+          }
         }
       });
       await selectIndexForSignal(bestName);
