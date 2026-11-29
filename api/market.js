@@ -1,4 +1,4 @@
-// api/market.js — SmartAPI Index + Option LTP + 5-Factor Early Reversal & Risk Engine
+// api/market.js — Real-Time Index + Active Option + Live Scanner Option LTP (Angel One SmartAPI)
 const crypto = require('crypto');
 
 let cachedSession = { jwtToken: null, expiresAt: 0 };
@@ -141,11 +141,11 @@ module.exports = async (req, res) => {
   try {
     const jwtToken = await getSmartApiSession();
     const apiKey = process.env.ANGEL_API_KEY;
-    const { index, strike, type } = req.query || {};
+    const { index, strike, type, recIndex, recStrike, recType } = req.query || {};
 
-    let optionContract = null;
+    let activeOptionContract = null;
     if (index && strike && type) {
-      optionContract = await resolveOptionContract(
+      activeOptionContract = await resolveOptionContract(
         jwtToken,
         apiKey,
         String(index).toUpperCase(),
@@ -154,15 +154,32 @@ module.exports = async (req, res) => {
       );
     }
 
+    let recOptionContract = null;
+    if (recIndex && recStrike && recType) {
+      recOptionContract = await resolveOptionContract(
+        jwtToken,
+        apiKey,
+        String(recIndex).toUpperCase(),
+        String(recStrike).trim(),
+        String(recType).toUpperCase()
+      );
+    }
+
     const exchangeTokens = {
       NSE: ['99926000', '99926009', '99926037', '99926074'],
       BSE: ['99919000']
     };
 
-    if (optionContract) {
-      if (!exchangeTokens[optionContract.exchange]) exchangeTokens[optionContract.exchange] = [];
-      exchangeTokens[optionContract.exchange].push(optionContract.symboltoken);
-    }
+    const addToken = (contract) => {
+      if (!contract) return;
+      if (!exchangeTokens[contract.exchange]) exchangeTokens[contract.exchange] = [];
+      if (!exchangeTokens[contract.exchange].includes(contract.symboltoken)) {
+        exchangeTokens[contract.exchange].push(contract.symboltoken);
+      }
+    };
+
+    addToken(activeOptionContract);
+    addToken(recOptionContract);
 
     const quoteRes = await fetch(
       'https://apiconnect.angelone.in/rest/secure/angelbroking/market/v1/quote/',
@@ -198,6 +215,7 @@ module.exports = async (req, res) => {
 
     const indices = {};
     let optionQuote = null;
+    let recOptionQuote = null;
 
     for (const item of quoteData.data.fetched) {
       const idxName = tokenMap[item.symbolToken];
@@ -211,20 +229,28 @@ module.exports = async (req, res) => {
         const range = Math.max(high - low, 1);
         const rangePos = Number((((ltp - low) / range) * 100).toFixed(0));
         indices[idxName] = { ltp, close, open, high, low, changePct, rangePos };
-      } else if (optionContract && item.symbolToken === optionContract.symboltoken) {
+      }
+
+      if (activeOptionContract && item.symbolToken === activeOptionContract.symboltoken) {
         const ltp = Number(item.ltp || 0);
-        const avgPrice = Number(item.avgPrice || ltp);
-        const oi = Number(item.opnInterest || 0);
-        const buyQty = Number(item.totBuyQuan || 0);
-        const sellQty = Number(item.totSellQuan || 0);
         optionQuote = {
-          tradingsymbol: optionContract.tradingsymbol,
-          exchange: optionContract.exchange,
+          tradingsymbol: activeOptionContract.tradingsymbol,
+          exchange: activeOptionContract.exchange,
           ltp,
-          avgPrice,
-          oi,
-          buyQty,
-          sellQty,
+          avgPrice: Number(item.avgPrice || ltp),
+          oi: Number(item.opnInterest || 0),
+          buyQty: Number(item.totBuyQuan || 0),
+          sellQty: Number(item.totSellQuan || 0),
+          close: Number(item.close || ltp)
+        };
+      }
+
+      if (recOptionContract && item.symbolToken === recOptionContract.symboltoken) {
+        const ltp = Number(item.ltp || 0);
+        recOptionQuote = {
+          tradingsymbol: recOptionContract.tradingsymbol,
+          exchange: recOptionContract.exchange,
+          ltp,
           close: Number(item.close || ltp)
         };
       }
@@ -234,7 +260,8 @@ module.exports = async (req, res) => {
       connected: true,
       timestamp: Date.now(),
       indices,
-      option: optionQuote
+      option: optionQuote,
+      recOption: recOptionQuote
     });
   } catch (err) {
     cachedSession = { jwtToken: null, expiresAt: 0 };
