@@ -89,7 +89,7 @@
               CONNECTING...
             </span>
           </div>
-          <p class="text-xs text-slate-500">Institutional F&O Terminal • Adaptive Profit-Lock Radar</p>
+          <p class="text-xs text-slate-500">Institutional F&O Terminal • Live Market Momentum Engine</p>
         </div>
       </div>
 
@@ -229,7 +229,7 @@
 
           <div id="cNoTradeBox" class="p-6 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-center">
             <p class="text-sm font-semibold text-slate-700">Scanning Live Market Opportunities (2–4 Setups/Day)...</p>
-            <p class="text-xs text-slate-500 mt-1">Your live signal with entry, dynamic target, stop-loss, and capital-matched lot size will appear here automatically.</p>
+            <p class="text-xs text-slate-500 mt-1">Your live signal with present market entry, momentum target, stop-loss, and capital-matched lot size will appear here automatically.</p>
           </div>
 
           <div id="cActiveTradeBox" class="hidden space-y-4">
@@ -248,26 +248,26 @@
 
               <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4">
                 <div class="bg-slate-800/80 p-3 rounded-xl">
-                  <div class="text-[11px] text-slate-400" id="cTradeEntryLabel">Signal Entry</div>
-                  <div class="text-base font-extrabold font-mono-num mt-0.5" id="cTradeEntry">₹100.00</div>
+                  <div class="text-[11px] text-slate-400" id="cTradeEntryLabel">Market Buy Price</div>
+                  <div class="text-base font-extrabold font-mono-num mt-0.5" id="cTradeEntry">₹0.00</div>
                 </div>
                 <div class="bg-slate-800/80 p-3 rounded-xl">
-                  <div class="text-[11px] text-slate-400">Auto Live LTP</div>
-                  <div class="text-base font-extrabold text-sky-400 font-mono-num mt-0.5" id="cTradeLtp">₹115.00</div>
+                  <div class="text-[11px] text-slate-400">Live Option LTP</div>
+                  <div class="text-base font-extrabold text-sky-400 font-mono-num mt-0.5" id="cTradeLtp">₹0.00</div>
                 </div>
                 <div class="bg-slate-800/80 p-3 rounded-xl">
                   <div class="text-[11px] text-slate-400" id="cTradeTargetLabel">Target (Dynamic)</div>
-                  <div class="text-base font-extrabold text-emerald-400 font-mono-num mt-0.5" id="cTradeTarget">₹135.00</div>
+                  <div class="text-base font-extrabold text-emerald-400 font-mono-num mt-0.5" id="cTradeTarget">₹0.00</div>
                 </div>
                 <div class="bg-slate-800/80 p-3 rounded-xl">
                   <div class="text-[11px] text-slate-400">Stop-Loss</div>
-                  <div class="text-base font-extrabold text-rose-400 font-mono-num mt-0.5" id="cTradeSl">₹82.00</div>
+                  <div class="text-base font-extrabold text-rose-400 font-mono-num mt-0.5" id="cTradeSl">₹0.00</div>
                 </div>
               </div>
 
               <div class="mt-4 pt-4 border-t border-slate-800 flex items-center justify-between">
-                <span class="text-xs text-slate-400 font-semibold" id="cTradePnlBasisLabel">Live Unrealized P&L (Signal Price)</span>
-                <span id="cTradeLivePnl" class="text-xl font-extrabold font-mono-num text-emerald-400">+₹2,250</span>
+                <span class="text-xs text-slate-400 font-semibold" id="cTradePnlBasisLabel">Live Unrealized P&L</span>
+                <span id="cTradeLivePnl" class="text-xl font-extrabold font-mono-num text-emerald-400">₹0</span>
               </div>
             </div>
 
@@ -278,7 +278,7 @@
                   Did you buy this trade in your Demat account?
                 </div>
                 <p id="cConfirmStatusDesc" class="text-xs text-emerald-800 mt-0.5">
-                  Tap below and enter your exact buying price (e.g., ₹90 or ₹120) so we track your real P&L accurately.
+                  Tap below and enter your exact buying price so we track your real P&L accurately.
                 </p>
               </div>
               <button onclick="openClientBuyConfirmModal()" class="btn-emerald px-4 py-2.5 text-xs sm:text-sm shadow-sm">
@@ -293,7 +293,7 @@
           <div class="flex items-center justify-between mb-4">
             <div>
               <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Your Session P&L & Verified Trade History</h3>
-              <p class="text-xs text-slate-500">Calculated using your confirmed buying price (or signal price if unconfirmed)</p>
+              <p class="text-xs text-slate-500">Calculated using your confirmed buying price (or market signal price if unconfirmed)</p>
             </div>
             <div class="text-right">
               <div class="text-[11px] text-slate-500 font-semibold">Net Cumulative P&L</div>
@@ -318,8 +318,8 @@
               <span id="istClock" class="text-xs font-mono-num font-bold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full">--:--:-- IST</span>
               <span id="dailyTradeQuotaBadge" class="text-xs font-mono-num font-bold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full">Trades Today: 0 / 4</span>
             </div>
-            <h2 class="text-xl font-extrabold text-slate-900 mt-1.5">Market-Adaptive Setup Engine (2–4 Quality Trades/Day)</h2>
-            <p id="feedNoticeText" class="text-xs text-slate-500 mt-0.5">Adapts target size automatically: 8–12 pts in risky/choppy market, 35–80+ pts in strong trends.</p>
+            <h2 class="text-xl font-extrabold text-slate-900 mt-1.5">Live Market Momentum Engine (Real Option LTP + Dynamic Target/SL)</h2>
+            <p id="feedNoticeText" class="text-xs text-slate-500 mt-0.5">Fetches live ATM option price from SmartAPI and sets 25–30+ pts safe SL in momentum or tight SL in slow market.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button onclick="openCreateClientModal()" class="btn-emerald px-4 py-2.5 text-xs sm:text-sm">
@@ -335,24 +335,24 @@
         </div>
       </div>
 
-      <!-- Market-Adaptive Trade Recommender (Always Actionable: Quick Scalp OR Big Trend) -->
+      <!-- Real-Time Market Trade Recommender -->
       <div class="card-surface p-5 sm:p-6 border-2 border-emerald-200/80 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">ADAPTIVE MARKET RECOMMENDER (8–12 PTS SCALP OR 35–80 PTS TREND)</span>
-            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Best Live Trade Setup Right Now</h3>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">REAL-TIME OPTION LTP & MOMENTUM RECOMMENDER</span>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Live Market Trade Setup (Present Option LTP + Momentum Target & SL)</h3>
           </div>
-          <span id="setupConfidenceBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">SETUP READY</span>
+          <span id="setupConfidenceBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">SYNCING LIVE LTP...</span>
         </div>
 
         <div id="recommendedSetupBox" class="p-4 rounded-2xl bg-slate-900 text-white flex flex-wrap items-center justify-between gap-4">
           <div class="space-y-1">
-            <div class="text-xs text-slate-400" id="recSetupSubtitle">Analyzing Live Index Momentum + 5 Institutional Factors...</div>
-            <div class="text-lg sm:text-xl font-extrabold text-emerald-400" id="recSetupTitle">BUY NIFTY 50 24400 CE</div>
-            <div class="text-xs text-slate-300 font-mono-num" id="recSetupLevels">Entry: ₹110 | Target: ₹145 (+35 pts) | SL: ₹92</div>
+            <div class="text-xs text-slate-400" id="recSetupSubtitle">Fetching real-time ATM option quote from Angel One SmartAPI...</div>
+            <div class="text-lg sm:text-xl font-extrabold text-emerald-400" id="recSetupTitle">SCANNING LIVE ATM STRIKE...</div>
+            <div class="text-xs text-slate-300 font-mono-num" id="recSetupLevels">Waiting for live option price feed...</div>
           </div>
           <button id="loadRecSetupBtn" onclick="applyRecommendedSetup()" class="btn-emerald px-5 py-3 text-xs sm:text-sm">
-            Load Setup Into Publisher →
+            Load Live Setup Into Publisher →
           </button>
         </div>
       </div>
@@ -404,7 +404,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
             <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Best Market of the Day — Live Index Scanner</h3>
-            <p class="text-xs text-slate-500">Auto-refreshes every 3.5s from Angel One SmartAPI. Tap any index to auto-fill ATM strike & market-adaptive target.</p>
+            <p class="text-xs text-slate-500">Tap any index to auto-fetch its live ATM Option LTP and calculate momentum-based Target & SL.</p>
           </div>
           <button onclick="autoPickBestIndex()" class="px-3.5 py-2 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-bold hover:bg-indigo-100">
             Auto-Pick Best Momentum Index
@@ -418,8 +418,8 @@
       <div class="card-surface p-5 sm:p-6 space-y-5">
         <div class="flex items-center justify-between">
           <div>
-            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Publish Automatic Trade Signal to All Active Clients</h3>
-            <p class="text-xs text-slate-500">Clients can confirm their exact Demat buying price (e.g., ₹90 or ₹120) so both of you see real P&L.</p>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Publish Live Market Trade Signal to All Active Clients</h3>
+            <p class="text-xs text-slate-500">Entry auto-fills with present live market Option LTP. Target & SL adjust to market momentum.</p>
           </div>
           <span id="adminActiveTradePill" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">NO LIVE SIGNAL</span>
         </div>
@@ -437,31 +437,36 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Option Strike Price</label>
-            <input id="sigStrike" type="number" placeholder="e.g. 24350" class="input-field font-mono-num" required />
+            <input id="sigStrike" type="number" onchange="fetchLiveEntryForSelectedContract()" placeholder="Strike" class="input-field font-mono-num" required />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Option Type</label>
-            <select id="sigType" class="input-field font-semibold">
+            <select id="sigType" onchange="fetchLiveEntryForSelectedContract()" class="input-field font-semibold">
               <option value="CE">CALL (CE) — Bullish</option>
               <option value="PE">PUT (PE) — Bearish</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Signal Entry Price (₹)</label>
-            <input id="sigEntry" type="number" step="0.05" placeholder="e.g. 100" oninput="autoCalcTargetSlFromEntry()" class="input-field font-mono-num" required />
+            <label class="block text-xs font-bold text-slate-700 mb-1">Live Market Entry Price (₹)</label>
+            <div class="flex gap-1.5">
+              <input id="sigEntry" type="number" step="0.05" placeholder="Live LTP" oninput="autoCalcTargetSlFromEntry()" class="input-field font-mono-num" required />
+              <button type="button" onclick="fetchLiveEntryForSelectedContract()" class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold whitespace-nowrap">
+                Fetch LTP
+              </button>
+            </div>
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Target Price (₹)</label>
-            <input id="sigTarget" type="number" step="0.05" placeholder="e.g. 140" class="input-field font-mono-num" required />
+            <label class="block text-xs font-bold text-slate-700 mb-1">Momentum Target Price (₹)</label>
+            <input id="sigTarget" type="number" step="0.05" placeholder="Target" class="input-field font-mono-num" required />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Stop-Loss Price (₹)</label>
-            <input id="sigSl" type="number" step="0.05" placeholder="e.g. 85" class="input-field font-mono-num" required />
+            <label class="block text-xs font-bold text-slate-700 mb-1">Safe Stop-Loss Price (₹)</label>
+            <input id="sigSl" type="number" step="0.05" placeholder="Stop-Loss" class="input-field font-mono-num" required />
           </div>
 
           <div class="sm:col-span-2 lg:col-span-3 flex flex-wrap items-center gap-3 pt-1">
             <button type="submit" class="btn-emerald px-6 py-3 text-sm">
-              Publish Auto-Tracked Signal to All Clients
+              Publish Live Market Signal to All Clients
             </button>
             <button type="button" onclick="clearLiveSignalOnly()" class="px-4 py-3 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">
               Cancel Active Signal
@@ -486,7 +491,7 @@
             </div>
           </div>
 
-          <!-- Client Buy Confirmations Feed (Shows Actual Price Clients Bought At) -->
+          <!-- Client Buy Confirmations Feed -->
           <div class="p-3.5 rounded-xl bg-slate-800/90 border border-slate-700 space-y-2">
             <div class="text-xs font-extrabold text-sky-300">Client Buy Confirmations (Actual Demat Entry Prices):</div>
             <div id="adminClientExecutionsList" class="text-xs text-slate-300">
@@ -544,7 +549,7 @@
 
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Your Exact Buying Price in Demat (₹) *</label>
-          <input id="clientActualBuyPriceInput" type="number" step="0.05" min="1" placeholder="e.g. 90 or 120" class="input-field font-mono-num font-bold text-base" required />
+          <input id="clientActualBuyPriceInput" type="number" step="0.05" min="1" placeholder="Enter your exact buy price" class="input-field font-mono-num font-bold text-base" required />
         </div>
 
         <div>
@@ -692,15 +697,15 @@
 
   <script>
     const ADMIN_PASSCODE = 'sam@4879';
-    const STORAGE_KEY = 'sma_terminal_v9_adaptive_buyconfirm';
+    const STORAGE_KEY = 'sma_terminal_v11_sam4879';
     const CLIENT_LOCK_KEY = 'sma_device_client_only_mode';
 
     const INDEX_SPECS = {
-      'NIFTY 50':     { lot: 75,  step: 50,  ltp: 24380, changePct: 0.92, rangePos: 68 },
-      'BANK NIFTY':   { lot: 30,  step: 100, ltp: 52140, changePct: 1.34, rangePos: 74 },
-      'SENSEX':       { lot: 20,  step: 100, ltp: 80120, changePct: 0.78, rangePos: 62 },
-      'FINNIFTY':     { lot: 65,  step: 50,  ltp: 23890, changePct: 0.61, rangePos: 55 },
-      'MIDCAP NIFTY': { lot: 120, step: 25,  ltp: 12640, changePct: 1.48, rangePos: 81 }
+      'NIFTY 50':     { lot: 75,  step: 50,  ltp: 0, changePct: 0, rangePos: 50 },
+      'BANK NIFTY':   { lot: 30,  step: 100, ltp: 0, changePct: 0, rangePos: 50 },
+      'SENSEX':       { lot: 20,  step: 100, ltp: 0, changePct: 0, rangePos: 50 },
+      'FINNIFTY':     { lot: 65,  step: 50,  ltp: 0, changePct: 0, rangePos: 50 },
+      'MIDCAP NIFTY': { lot: 120, step: 25,  ltp: 0, changePct: 0, rangePos: 50 }
     };
 
     let state = loadState();
@@ -710,7 +715,9 @@
     let lastInviteMessage = '';
     let autoSettleLock = false;
     let latestOptionQuote = null;
+    let latestRecOptionQuote = null;
     let currentRecommendedSetup = null;
+    let hasInitializedFormOnce = false;
 
     function loadState() {
       try {
@@ -1051,7 +1058,62 @@ Capital: ₹${clientObj.capital.toLocaleString('en-IN')} | Due: ₹${due.toLocal
       return { lots, qty: lots * lotSize, lotSize };
     }
 
-    // ==================== 5-FACTOR RADAR + MARKET-ADAPTIVE RECOMMENDER (ALWAYS ACTIONABLE) ====================
+    // ==================== MOMENTUM-BASED TARGET & SL CALCULATOR ====================
+    function computeMomentumLevels(indexName, liveEntryPrice, absChangePct) {
+      const isHeavyIndex = indexName === 'BANK NIFTY' || indexName === 'SENSEX';
+      let modeLabel = 'LOW MOMENTUM (SMALL TARGET & TIGHT SL)';
+      let targetPts = isHeavyIndex ? 18 : 14;
+      let slPts = isHeavyIndex ? 14 : 10;
+      let badgeTone = 'amber';
+
+      if (absChangePct >= 0.85) {
+        modeLabel = 'HIGH MOMENTUM (BIG TARGET + 30 PTS SAFE SL)';
+        targetPts = isHeavyIndex ? 75 : 55;
+        slPts = isHeavyIndex ? 40 : 30;
+        badgeTone = 'emerald';
+      } else if (absChangePct >= 0.35) {
+        modeLabel = 'MODERATE MOMENTUM (35 PTS TARGET + 25 PTS SAFE SL)';
+        targetPts = isHeavyIndex ? 45 : 35;
+        slPts = isHeavyIndex ? 30 : 25;
+        badgeTone = 'sky';
+      }
+
+      const safeSl = liveEntryPrice > slPts + 5
+        ? Number((liveEntryPrice - slPts).toFixed(2))
+        : Number(Math.max(2, liveEntryPrice * 0.72).toFixed(2));
+      const targetPrice = Number((liveEntryPrice + targetPts).toFixed(2));
+
+      return { modeLabel, targetPts, slPts, targetPrice, safeSl, badgeTone };
+    }
+
+    function getBestCandidateContract() {
+      let bestIndex = 'NIFTY 50';
+      let bestMove = -1;
+      Object.keys(INDEX_SPECS).forEach((name) => {
+        const m = Math.abs(INDEX_SPECS[name].changePct);
+        if (m > bestMove) {
+          bestMove = m;
+          bestIndex = name;
+        }
+      });
+
+      const spec = INDEX_SPECS[bestIndex];
+      if (!spec || spec.ltp <= 0) return null;
+
+      const cues = state.radarCues || { global: 'BULLISH', fii: 'NET_BUY', event: 'CLEAR' };
+      const atmStrike = Math.round(spec.ltp / spec.step) * spec.step;
+      const optSide = spec.changePct < 0 || cues.fii === 'NET_SELL' ? 'PE' : 'CE';
+
+      return {
+        index: bestIndex,
+        strike: atmStrike,
+        type: optSide,
+        absChangePct: Math.abs(spec.changePct),
+        changePct: spec.changePct
+      };
+    }
+
+    // ==================== 5-FACTOR RADAR + REAL-TIME LIVE LTP RECOMMENDER ====================
     function computeFiveFactorRadar() {
       const nifty = INDEX_SPECS['NIFTY 50'];
       const cues = state.radarCues || { global: 'BULLISH', fii: 'NET_BUY', event: 'CLEAR' };
@@ -1106,7 +1168,7 @@ Capital: ₹${clientObj.capital.toLocaleString('en-IN')} | Due: ₹${due.toLocal
       const roseCount = factors.filter((x) => x.tone === 'rose').length;
       const emeraldCount = factors.filter((x) => x.tone === 'emerald').length;
 
-      let overallLabel = 'CHOPPY • QUICK SCALP MODE (8–12 PTS)';
+      let overallLabel = 'LOW MOMENTUM • TIGHT TARGET & SL';
       let overallClass = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800';
       let warningText = '';
       let isRiskyNow = false;
@@ -1117,7 +1179,7 @@ Capital: ₹${clientObj.capital.toLocaleString('en-IN')} | Due: ₹${due.toLocal
         warningText = '⚠️ REVERSAL / BEARISH FLOW: Put side favored. If holding Call, exit safely in profit or trail Stop-Loss!';
         isRiskyNow = true;
       } else if (emeraldCount >= 3 && roseCount === 0) {
-        overallLabel = 'CALL BIAS • STRONG TREND (40–80 PTS)';
+        overallLabel = 'CALL BIAS • STRONG MOMENTUM';
         overallClass = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
       }
 
@@ -1135,61 +1197,57 @@ Capital: ₹${clientObj.capital.toLocaleString('en-IN')} | Due: ₹${due.toLocal
       return { factors, overallLabel, overallClass, warningText, roseCount, emeraldCount, isRiskyNow };
     }
 
-    function updateRecommendedTradeCard(radar) {
+    function updateRecommendedTradeCard() {
       const badge = document.getElementById('setupConfidenceBadge');
       const titleEl = document.getElementById('recSetupTitle');
       const subEl = document.getElementById('recSetupSubtitle');
       const levelsEl = document.getElementById('recSetupLevels');
       if (!badge || !titleEl) return;
 
-      // Always pick the most active index so admin can deliver 2-4 quality trades/day
-      let bestIndex = 'NIFTY 50';
-      let bestMove = -1;
-      Object.keys(INDEX_SPECS).forEach((name) => {
-        const m = Math.abs(INDEX_SPECS[name].changePct);
-        if (m > bestMove) {
-          bestMove = m;
-          bestIndex = name;
-        }
-      });
+      const candidate = getBestCandidateContract();
+      if (!candidate) return;
 
-      const spec = INDEX_SPECS[bestIndex];
-      const atmStrike = Math.round(spec.ltp / spec.step) * spec.step;
-      const defaultEntry = bestIndex === 'BANK NIFTY' ? 220 : bestIndex === 'SENSEX' ? 260 : 100;
-      const optSide = radar.roseCount > radar.emeraldCount || spec.changePct < 0 ? 'PE' : 'CE';
+      const liveOptionPrice =
+        latestRecOptionQuote && latestRecOptionQuote.ltp > 0
+          ? Number(latestRecOptionQuote.ltp)
+          : 0;
 
-      let modeLabel = 'QUICK SCALP (RISKY/CHOPPY MARKET)';
-      let targetPts = 10;
-      let slPts = 8;
-      let badgeStyle = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800';
-
-      if (radar.emeraldCount >= 4 || radar.roseCount >= 4) {
-        modeLabel = 'STRONG INSTITUTIONAL TREND (BIG TARGET)';
-        targetPts = bestIndex === 'BANK NIFTY' || bestIndex === 'SENSEX' ? 60 : 45;
-        slPts = bestIndex === 'BANK NIFTY' || bestIndex === 'SENSEX' ? 22 : 18;
-        badgeStyle = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
-      } else if (radar.emeraldCount >= 3 || radar.roseCount >= 3) {
-        modeLabel = 'MODERATE TREND (STANDARD TARGET)';
-        targetPts = bestIndex === 'BANK NIFTY' || bestIndex === 'SENSEX' ? 35 : 25;
-        slPts = bestIndex === 'BANK NIFTY' || bestIndex === 'SENSEX' ? 18 : 14;
-        badgeStyle = 'px-3 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-800';
+      if (liveOptionPrice <= 0) {
+        badge.textContent = 'FETCHING LIVE OPTION LTP...';
+        subEl.textContent = `${candidate.index} (${candidate.changePct >= 0 ? '+' : ''}${candidate.changePct}%) • Strike ${candidate.strike} ${candidate.type}`;
+        titleEl.textContent = `BUY ${candidate.index} ${candidate.strike} ${candidate.type}`;
+        levelsEl.textContent = 'Syncing real-time option premium from Angel One SmartAPI...';
+        return;
       }
 
+      const levels = computeMomentumLevels(candidate.index, liveOptionPrice, candidate.absChangePct);
+
       currentRecommendedSetup = {
-        index: bestIndex,
-        strike: atmStrike,
-        type: optSide,
-        entry: defaultEntry,
-        target: defaultEntry + targetPts,
-        sl: Math.max(5, defaultEntry - slPts)
+        index: candidate.index,
+        strike: candidate.strike,
+        type: candidate.type,
+        entry: liveOptionPrice,
+        target: levels.targetPrice,
+        sl: levels.safeSl
       };
 
-      badge.textContent = modeLabel;
-      badge.className = badgeStyle;
-      subEl.textContent = `Best Active Index: ${bestIndex} (${spec.changePct >= 0 ? '+' : ''}${spec.changePct}%) • Adaptive Target Engine`;
-      titleEl.textContent = `BUY ${bestIndex} ${atmStrike} ${optSide} (+${targetPts} Pts Target)`;
-      titleEl.className = optSide === 'CE' ? 'text-lg sm:text-xl font-extrabold text-emerald-400' : 'text-lg sm:text-xl font-extrabold text-rose-400';
-      levelsEl.textContent = `Suggested Entry: ₹${defaultEntry} | Target: ₹${defaultEntry + targetPts} (+${targetPts} pts) | SL: ₹${Math.max(5, defaultEntry - slPts)}`;
+      const toneStyles = {
+        emerald: 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800',
+        sky: 'px-3 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-800',
+        amber: 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800'
+      };
+
+      badge.textContent = levels.modeLabel;
+      badge.className = toneStyles[levels.badgeTone];
+      subEl.textContent = `${candidate.index} (${candidate.changePct >= 0 ? '+' : ''}${candidate.changePct}%) • ${latestRecOptionQuote.tradingsymbol || 'Live SmartAPI Option'}`;
+      titleEl.textContent = `BUY ${candidate.index} ${candidate.strike} ${candidate.type} @ ₹${liveOptionPrice.toFixed(2)}`;
+      titleEl.className = candidate.type === 'CE' ? 'text-lg sm:text-xl font-extrabold text-emerald-400' : 'text-lg sm:text-xl font-extrabold text-rose-400';
+      levelsEl.textContent = `Live Market Buy: ₹${liveOptionPrice.toFixed(2)} | Target: ₹${levels.targetPrice.toFixed(2)} (+${levels.targetPts} pts) | Safe SL: ₹${levels.safeSl.toFixed(2)} (-${(liveOptionPrice - levels.safeSl).toFixed(1)} pts)`;
+
+      if (!hasInitializedFormOnce && !state.activeSignal) {
+        hasInitializedFormOnce = true;
+        applyRecommendedSetup();
+      }
     }
 
     function applyRecommendedSetup() {
@@ -1202,9 +1260,29 @@ Capital: ₹${clientObj.capital.toLocaleString('en-IN')} | Due: ₹${due.toLocal
       document.getElementById('sigSl').value = currentRecommendedSetup.sl;
     }
 
+    async function fetchLiveEntryForSelectedContract() {
+      const index = document.getElementById('sigIndex').value;
+      const strike = document.getElementById('sigStrike').value;
+      const type = document.getElementById('sigType').value;
+      if (!index || !strike || !type) return;
+
+      try {
+        const res = await fetch(
+          `/api/market?recIndex=${encodeURIComponent(index)}&recStrike=${encodeURIComponent(strike)}&recType=${encodeURIComponent(type)}`,
+          { cache: 'no-store' }
+        );
+        const data = await res.json();
+        if (data && data.recOption && data.recOption.ltp > 0) {
+          const liveLtp = Number(data.recOption.ltp);
+          document.getElementById('sigEntry').value = liveLtp;
+          autoCalcTargetSlFromEntry();
+        }
+      } catch (e) {}
+    }
+
     function renderFiveFactorRadar() {
       const radar = computeFiveFactorRadar();
-      updateRecommendedTradeCard(radar);
+      updateRecommendedTradeCard();
 
       const toneMap = {
         emerald: 'bg-emerald-50 border-emerald-200 text-emerald-900',
@@ -1322,12 +1400,22 @@ Capital: ₹${clientObj.capital.toLocaleString('en-IN')} | Due: ₹${due.toLocal
       const badge = document.getElementById('liveFeedBadge');
       const notice = document.getElementById('feedNoticeText');
       try {
-        let url = '/api/market';
+        const queryParts = [];
         if (state.activeSignal) {
           const s = state.activeSignal;
-          url += `?index=${encodeURIComponent(s.index)}&strike=${encodeURIComponent(s.strike)}&type=${encodeURIComponent(s.type)}`;
+          queryParts.push(`index=${encodeURIComponent(s.index)}`);
+          queryParts.push(`strike=${encodeURIComponent(s.strike)}`);
+          queryParts.push(`type=${encodeURIComponent(s.type)}`);
         }
 
+        const candidate = getBestCandidateContract();
+        if (candidate) {
+          queryParts.push(`recIndex=${encodeURIComponent(candidate.index)}`);
+          queryParts.push(`recStrike=${encodeURIComponent(candidate.strike)}`);
+          queryParts.push(`recType=${encodeURIComponent(candidate.type)}`);
+        }
+
+        const url = queryParts.length > 0 ? `/api/market?${queryParts.join('&')}` : '/api/market';
         const res = await fetch(url, { cache: 'no-store' });
         const data = await res.json();
 
@@ -1340,9 +1428,13 @@ Capital: ₹${clientObj.capital.toLocaleString('en-IN')} | Due: ₹${due.toLocal
             }
           });
 
+          if (data.recOption && data.recOption.ltp > 0) {
+            latestRecOptionQuote = data.recOption;
+          }
+
           badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800';
           badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-ping"></span>LIVE FEED: CONNECTED';
-          if (notice) notice.textContent = 'SmartAPI Live Feed + Adaptive Target + Real Client Entry Tracking Active.';
+          if (notice) notice.textContent = 'Real-Time Option LTP + Momentum Target & 25–30+ Pts Safe SL Engine Active.';
 
           const radar = renderFiveFactorRadar();
 
@@ -1354,7 +1446,7 @@ Capital: ₹${clientObj.capital.toLocaleString('en-IN')} | Due: ₹${due.toLocal
             sig.exchangeSymbol = data.option.tradingsymbol || '';
 
             const profitPts = liveOptLtp - sig.entry;
-            if (isAdminUnlocked && profitPts >= 8 && radar.isRiskyNow && !sig.safeExitTriggered) {
+            if (isAdminUnlocked && profitPts >= 10 && radar.isRiskyNow && !sig.safeExitTriggered) {
               sig.safeExitTriggered = true;
               sig.target = liveOptLtp;
               sig.safeExitNote = `🛡️ SAFE PROFIT EXIT ALERT: Market risk detected! Target revised to ₹${liveOptLtp.toFixed(2)} (+${profitPts.toFixed(1)} pts) — Exit safely in profit now!`;
@@ -1586,7 +1678,7 @@ Capital: ₹${clientObj.capital.toLocaleString('en-IN')} | Due: ₹${due.toLocal
           sigBadge.textContent = 'SCANNING';
           sigBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600';
           noTradeBox.classList.remove('hidden');
-          noTradeBox.innerHTML = `<p class="text-sm font-semibold text-slate-700">Scanning Live Market Opportunities (2–4 Setups/Day)...</p><p class="text-xs text-slate-500 mt-1">Your live signal with entry, dynamic target, stop-loss, and capital-matched lot size will appear here automatically.</p>`;
+          noTradeBox.innerHTML = `<p class="text-sm font-semibold text-slate-700">Scanning Live Market Opportunities (2–4 Setups/Day)...</p><p class="text-xs text-slate-500 mt-1">Your live signal with present market entry, momentum target, stop-loss, and capital-matched lot size will appear here automatically.</p>`;
           activeTradeBox.classList.add('hidden');
         } else {
           const sig = state.activeSignal;
@@ -1615,7 +1707,7 @@ Capital: ₹${clientObj.capital.toLocaleString('en-IN')} | Due: ₹${due.toLocal
           document.getElementById('cTradeExchangeSym').textContent = sig.exchangeSymbol ? `SmartAPI Contract: ${sig.exchangeSymbol}` : 'SmartAPI Live Auto-Tracked';
           document.getElementById('cTradeQtyDisplay').textContent = `${alloc.lots} Lots (${alloc.qty} Qty)`;
 
-          document.getElementById('cTradeEntryLabel').textContent = hasConfirmed ? 'Your Actual Buy' : 'Signal Entry';
+          document.getElementById('cTradeEntryLabel').textContent = hasConfirmed ? 'Your Actual Buy' : 'Market Buy Price';
           document.getElementById('cTradeEntry').textContent = `₹${effectiveEntry.toFixed(2)}`;
           document.getElementById('cTradeLtp').textContent = `₹${sig.ltp.toFixed(2)}`;
           document.getElementById('cTradeTargetLabel').textContent = sig.safeExitTriggered ? 'Revised Safe Exit' : 'Target (Dynamic)';
@@ -1624,13 +1716,12 @@ Capital: ₹${clientObj.capital.toLocaleString('en-IN')} | Due: ₹${due.toLocal
 
           document.getElementById('cTradePnlBasisLabel').textContent = hasConfirmed
             ? `Live Real P&L (Based on Your ₹${effectiveEntry} Buy)`
-            : `Live Unrealized P&L (Signal ₹${sig.entry} Entry)`;
+            : `Live Unrealized P&L (Market ₹${sig.entry} Entry)`;
 
           const pnlEl = document.getElementById('cTradeLivePnl');
           pnlEl.textContent = `${livePnl >= 0 ? '+' : ''}₹${livePnl.toLocaleString('en-IN')}`;
           pnlEl.className = `text-xl font-extrabold font-mono-num ${livePnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
 
-          // Update Client Confirmation Status Strip
           const confTitle = document.getElementById('cConfirmStatusTitle');
           const confDesc = document.getElementById('cConfirmStatusDesc');
           if (hasConfirmed) {
@@ -1638,7 +1729,7 @@ Capital: ₹${clientObj.capital.toLocaleString('en-IN')} | Due: ₹${due.toLocal
             confDesc.textContent = `Your real P&L is actively tracking from ₹${effectiveEntry.toFixed(2)}. Tap button to edit price if needed.`;
           } else {
             confTitle.textContent = 'Did you buy this trade in your Demat account?';
-            confDesc.textContent = 'Tap below and enter your exact buying price (e.g., ₹90 or ₹120) so we track your real P&L accurately.';
+            confDesc.textContent = 'Tap below and enter your exact buying price so we track your real P&L accurately.';
           }
         }
       }
@@ -1712,7 +1803,7 @@ Capital: ₹${clientObj.capital.toLocaleString('en-IN')} | Due: ₹${due.toLocal
               <span class="text-xs font-extrabold text-slate-900">${name}</span>
               <span class="text-xs font-bold font-mono-num ${isPos ? 'text-emerald-600' : 'text-rose-600'}">${isPos ? '+' : ''}${info.changePct}%</span>
             </div>
-            <div class="text-lg font-extrabold font-mono-num text-slate-900 mt-1">${info.ltp.toLocaleString('en-IN')}</div>
+            <div class="text-lg font-extrabold font-mono-num text-slate-900 mt-1">${info.ltp > 0 ? info.ltp.toLocaleString('en-IN') : 'Loading...'}</div>
             <div class="text-[11px] text-slate-500 mt-0.5">Lot: ${info.lot} Qty • Range Strength: ${info.rangePos}%</div>
           </div>
         `;
@@ -1720,19 +1811,19 @@ Capital: ₹${clientObj.capital.toLocaleString('en-IN')} | Due: ₹${due.toLocal
         .join('');
     }
 
-    function selectIndexForSignal(indexName) {
+    async function selectIndexForSignal(indexName) {
       document.getElementById('sigIndex').value = indexName;
-      autoSuggestStrike();
+      await autoSuggestStrike();
     }
 
-    function autoSuggestStrike() {
+    async function autoSuggestStrike() {
       const indexName = document.getElementById('sigIndex').value;
       const spec = INDEX_SPECS[indexName];
-      if (!spec) return;
+      if (!spec || spec.ltp <= 0) return;
       const atm = Math.round(spec.ltp / spec.step) * spec.step;
       document.getElementById('sigStrike').value = atm;
       document.getElementById('sigType').value = spec.changePct >= 0 ? 'CE' : 'PE';
-      autoCalcTargetSlFromEntry();
+      await fetchLiveEntryForSelectedContract();
     }
 
     function autoCalcTargetSlFromEntry() {
@@ -1740,23 +1831,14 @@ Capital: ₹${clientObj.capital.toLocaleString('en-IN')} | Due: ₹${due.toLocal
       const indexName = document.getElementById('sigIndex').value;
       if (!entry || entry <= 0) return;
 
-      const radar = computeFiveFactorRadar();
-      let ptsTarget = 10;
-      let ptsSl = 8;
+      const absChangePct = Math.abs((INDEX_SPECS[indexName] || { changePct: 0.4 }).changePct);
+      const levels = computeMomentumLevels(indexName, entry, absChangePct);
 
-      if (radar.emeraldCount >= 4 || radar.roseCount >= 4) {
-        ptsTarget = indexName === 'BANK NIFTY' || indexName === 'SENSEX' ? 60 : 45;
-        ptsSl = indexName === 'BANK NIFTY' || indexName === 'SENSEX' ? 22 : 18;
-      } else if (radar.emeraldCount >= 3 || radar.roseCount >= 3) {
-        ptsTarget = indexName === 'BANK NIFTY' || indexName === 'SENSEX' ? 35 : 25;
-        ptsSl = indexName === 'BANK NIFTY' || indexName === 'SENSEX' ? 18 : 14;
-      }
-
-      document.getElementById('sigTarget').value = Number((entry + ptsTarget).toFixed(2));
-      document.getElementById('sigSl').value = Math.max(5, Number((entry - ptsSl).toFixed(2)));
+      document.getElementById('sigTarget').value = levels.targetPrice;
+      document.getElementById('sigSl').value = levels.safeSl;
     }
 
-    function autoPickBestIndex() {
+    async function autoPickBestIndex() {
       let bestName = 'NIFTY 50';
       let bestMove = -1;
       Object.keys(INDEX_SPECS).forEach((name) => {
@@ -1766,7 +1848,7 @@ Capital: ₹${clientObj.capital.toLocaleString('en-IN')} | Due: ₹${due.toLocal
           bestName = name;
         }
       });
-      selectIndexForSignal(bestName);
+      await selectIndexForSignal(bestName);
     }
 
     async function publishTradeSignal(e) {
@@ -1819,7 +1901,7 @@ Capital: ₹${clientObj.capital.toLocaleString('en-IN')} | Due: ₹${due.toLocal
         : 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
       box.classList.remove('hidden');
 
-      document.getElementById('adminTrackerTitle').textContent = `${sig.index} ${sig.strike} ${sig.type} (Entry ₹${sig.entry} | Tgt ₹${sig.target} | SL ₹${sig.sl})`;
+      document.getElementById('adminTrackerTitle').textContent = `${sig.index} ${sig.strike} ${sig.type} (Buy ₹${sig.entry} | Tgt ₹${sig.target} | SL ₹${sig.sl})`;
       const ltpInput = document.getElementById('adminLiveLtpInput');
       if (document.activeElement !== ltpInput) {
         ltpInput.value = sig.ltp;
@@ -1832,7 +1914,6 @@ Capital: ₹${clientObj.capital.toLocaleString('en-IN')} | Due: ₹${due.toLocal
       ptsEl.textContent = `${pts >= 0 ? '+' : ''}${pts} pts`;
       ptsEl.className = `text-lg font-extrabold font-mono-num ${pts >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
 
-      // Render Client Buy Confirmations
       const execListEl = document.getElementById('adminClientExecutionsList');
       if (execListEl) {
         const confirmedClients = state.clients.filter(
@@ -2124,7 +2205,7 @@ Capital: ₹${clientObj.capital.toLocaleString('en-IN')} | Due: ₹${due.toLocal
       }, 1000);
 
       setInterval(pollLiveMarket, 3500);
-      pollLiveMarket();
+      await pollLiveMarket();
 
       if (isAdminUnlocked && !isClientLockedDevice) switchRole('admin');
       else if (loggedInClientPhone) renderClientDashboard();
