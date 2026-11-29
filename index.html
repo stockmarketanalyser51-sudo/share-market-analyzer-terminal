@@ -129,7 +129,6 @@
       cursor: pointer;
       border: 1px solid transparent;
       transition: background 0.15s ease, border-color 0.15s ease;
-      text-decoration: none;
     }
 
     .btn-primary { background: var(--primary); color: #ffffff; }
@@ -206,7 +205,7 @@
     .card-title { font-size: 16px; font-weight: 700; }
     .card-sub { font-size: 13px; color: var(--muted); }
 
-    .login-box { max-width: 440px; margin: 24px auto; }
+    .login-box { max-width: 440px; margin: 28px auto; }
     .form-group { margin-bottom: 14px; }
 
     label {
@@ -329,14 +328,6 @@
     .badge-sl { background: var(--red-soft); color: var(--red); }
     .badge-recovery { background: var(--amber-soft); color: var(--amber); }
 
-    .lead-box { max-width: 780px; margin: 24px auto 0; }
-
-    .disclaimer {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 12px;
-    }
-
     #confettiLayer {
       position: fixed;
       inset: 0;
@@ -380,7 +371,7 @@
       <div class="top-actions" id="topActions">
         <span class="pill pill-closed" id="marketPill">
           <span class="dot"></span>
-          <span id="marketStatusText">Checking Market...</span>
+          <span id="marketStatusText">Market Feed Ready</span>
         </span>
         <button class="btn btn-secondary btn-sm" id="btnSwitchAdmin" type="button">Admin Terminal</button>
         <button class="btn btn-secondary btn-sm hidden" id="btnLogout" type="button">Logout</button>
@@ -598,50 +589,6 @@
         </form>
       </div>
     </section>
-
-    <!-- AD CAMPAIGN LEAD CAPTURE SECTION -->
-    <section class="card lead-box" id="adLeadSection">
-      <div class="card-header">
-        <div>
-          <div class="card-title">Request Desk Callback &amp; Trial Access</div>
-          <div class="card-sub">Share Market Analyzer • +91 83560 79521 • stockmarketanalyser51@gmail.com</div>
-        </div>
-      </div>
-
-      <form id="adLeadForm" action="https://formsubmit.co/stockmarketanalyser51@gmail.com" method="POST">
-        <input type="hidden" name="_subject" value="New Ad Lead - Share Market Analyzer" />
-        <input type="hidden" name="_captcha" value="false" />
-        <div class="two-col">
-          <div class="form-group">
-            <label for="leadName">Full Name</label>
-            <input id="leadName" name="name" type="text" placeholder="Your full name" required />
-          </div>
-          <div class="form-group">
-            <label for="leadPhone">Mobile Number (10 Digits)</label>
-            <input id="leadPhone" name="phone" type="tel" maxlength="10" placeholder="10-digit mobile number" required />
-          </div>
-          <div class="form-group">
-            <label for="leadCapital">Trading Capital (₹)</label>
-            <input id="leadCapital" name="capital" type="text" placeholder="e.g. ₹30,000" required />
-          </div>
-          <div class="form-group">
-            <label for="leadSegment">Segment / Experience</label>
-            <select id="leadSegment" name="segment">
-              <option value="Fresher / Beginner">Fresher / Beginner</option>
-              <option value="NIFTY 50 F&O">NIFTY 50 F&amp;O</option>
-              <option value="BANK NIFTY F&O">BANK NIFTY F&amp;O</option>
-              <option value="SENSEX F&O">SENSEX F&amp;O</option>
-              <option value="FINNIFTY / MIDCAP">FINNIFTY / MIDCAP</option>
-            </select>
-          </div>
-        </div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <button class="btn btn-primary" type="submit">Submit Inquiry</button>
-          <button class="btn btn-green" type="button" id="btnLeadWhatsApp">Send on WhatsApp</button>
-        </div>
-        <p class="disclaimer">Trading in Futures &amp; Options involves substantial market risk. Market figures depend on live exchange movement.</p>
-      </form>
-    </section>
   </main>
 
   <script>
@@ -654,8 +601,7 @@
     };
 
     const ADMIN_PASSCODE = "sam@4879";
-    const WHATSAPP_NUMBER = "918356079521";
-    const STORAGE_KEY = "sma_prod_terminal_v2";
+    const STORAGE_KEY = "sma_demo_terminal_html_v1";
 
     function todayKey() {
       const d = new Date();
@@ -673,16 +619,6 @@
 
     function formatPrice(num) {
       return "₹" + (Number(num) || 0).toFixed(2);
-    }
-
-    function isMarketOpenIST() {
-      const now = new Date();
-      const istString = now.toLocaleString("en-US", { timeZone: "Asia/Kolkata" });
-      const ist = new Date(istString);
-      const day = ist.getDay();
-      if (day === 0 || day === 6) return false;
-      const mins = ist.getHours() * 60 + ist.getMinutes();
-      return mins >= (9 * 60 + 15) && mins <= (15 * 60 + 30);
     }
 
     function getDefaultState() {
@@ -875,49 +811,6 @@
       }
     }
 
-    async function fetchLiveMarketFromSmartAPI() {
-      try {
-        const res = await fetch("/api/market", { cache: "no-store" });
-        if (!res.ok) return null;
-        return await res.json();
-      } catch (err) {
-        return null;
-      }
-    }
-
-    async function syncMarketTick() {
-      const liveData = await fetchLiveMarketFromSmartAPI();
-      const open = isMarketOpenIST();
-
-      const pill = document.getElementById("marketPill");
-      const statusText = document.getElementById("marketStatusText");
-      pill.className = open ? "pill pill-live" : "pill pill-closed";
-      statusText.textContent = open ? "NSE / BSE Live" : "Market Closed";
-
-      if (liveData && liveData.spots) {
-        Object.keys(liveData.spots).forEach((k) => {
-          if (state.spots[k] && typeof liveData.spots[k].ltp === "number") {
-            state.spots[k].ltp = liveData.spots[k].ltp;
-            state.spots[k].change = liveData.spots[k].change || 0;
-          }
-        });
-      }
-
-      state.clients.forEach((client) => {
-        if (!client.activeTrade) return;
-        const sym = client.activeTrade.symbol;
-        if (liveData && liveData.ltps && typeof liveData.ltps[sym] === "number") {
-          client.activeTrade.ltp = Number(liveData.ltps[sym].toFixed(2));
-        } else if (typeof client.activeTrade.ltp !== "number") {
-          client.activeTrade.ltp = client.activeTrade.entry;
-        }
-        evaluateClientTradeOutcome(client);
-      });
-
-      saveState();
-      renderAll();
-    }
-
     function renderSpots() {
       const strip = document.getElementById("spotStrip");
       strip.innerHTML = Object.entries(state.spots)
@@ -943,7 +836,6 @@
       const adminLoginView = document.getElementById("adminLoginView");
       const clientPortalView = document.getElementById("clientPortalView");
       const adminPortalView = document.getElementById("adminPortalView");
-      const adLeadSection = document.getElementById("adLeadSection");
 
       if (isClientOnlyLink) {
         btnAdmin.classList.add("hidden");
@@ -963,21 +855,17 @@
 
       if (adminAuthed && !isClientOnlyLink) {
         adminPortalView.classList.remove("hidden");
-        adLeadSection.classList.add("hidden");
         btnLogout.classList.remove("hidden");
         btnAdmin.classList.add("hidden");
         renderAdmin();
       } else if (showingAdminLogin) {
         adminLoginView.classList.remove("hidden");
-        adLeadSection.classList.add("hidden");
       } else if (client) {
         clientPortalView.classList.remove("hidden");
-        adLeadSection.classList.add("hidden");
         btnLogout.classList.remove("hidden");
         renderClientPortal(client);
       } else {
         clientLoginView.classList.remove("hidden");
-        adLeadSection.classList.remove("hidden");
         if (isClientOnlyLink) {
           const phoneInput = document.getElementById("clientPhoneInput");
           if (!phoneInput.value) phoneInput.value = lockedClientPhone;
@@ -1220,23 +1108,10 @@
     });
 
     document.getElementById("btnRefreshAdmin").addEventListener("click", () => {
-      syncMarketTick();
-    });
-
-    document.getElementById("btnLeadWhatsApp").addEventListener("click", () => {
-      const name = document.getElementById("leadName").value.trim() || "Client";
-      const phone = document.getElementById("leadPhone").value.trim() || "Not provided";
-      const cap = document.getElementById("leadCapital").value.trim() || "Not provided";
-      const seg = document.getElementById("leadSegment").value;
-      const text = encodeURIComponent(
-        `Hello Share Market Analyzer,\nName: ${name}\nMobile: ${phone}\nCapital: ${cap}\nSegment: ${seg}`
-      );
-      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${text}`, "_blank", "noopener,noreferrer");
+      renderAdmin();
     });
 
     renderAll();
-    syncMarketTick();
-    setInterval(syncMarketTick, 1000);
   </script>
 </body>
 </html>
