@@ -74,11 +74,11 @@
 </head>
 <body>
 
-  <!-- Top Navigation Bar (Clean Client-Only Header) -->
+  <!-- Top Navigation Bar -->
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
     <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div id="smaLogoTrigger" onclick="handleSecretAdminTap()" class="cursor-pointer select-none w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center text-emerald-400 font-extrabold text-base tracking-tight">
+        <div class="select-none w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center text-emerald-400 font-extrabold text-base tracking-tight">
           SMA
         </div>
         <div>
@@ -93,11 +93,12 @@
         </div>
       </div>
 
+      <!-- Navigation Controls: Both shown on Owner Master URL; Only Client Portal shown on Client Link -->
       <div class="flex items-center gap-2">
-        <span id="navClientBadge" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-white">
+        <button id="navClientBtn" onclick="switchRole('client')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-white">
           Client Portal
-        </span>
-        <button id="navAdminBtn" onclick="openAdminGate()" class="hidden px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">
+        </button>
+        <button id="navAdminBtn" onclick="openAdminGate()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">
           Admin Terminal
         </button>
       </div>
@@ -135,14 +136,14 @@
         </form>
 
         <div class="mt-6 pt-5 border-t border-slate-100 text-center">
-          <p class="text-xs text-slate-500 mb-2">Need an F&O terminal ID, trial activation, or renewal?</p>
-          <a href="https://wa.me/918356079521?text=Hello%20Share%20Market%20Analyzer%2C%20please%20activate%20my%20F%26O%20Terminal%20ID." target="_blank" class="inline-flex items-center gap-2 text-xs font-bold text-emerald-700 hover:underline">
-            Contact Desk on WhatsApp (+91 83560 79521) →
+          <p class="text-xs text-slate-500 mb-2">Need support, F&O terminal ID activation, or subscription renewal?</p>
+          <a href="https://wa.me/918356079521?text=Hello%20Share%20Market%20Analyzer%20Desk%2C%20I%20need%20support%20with%20my%20F%26O%20Terminal%20ID." target="_blank" class="inline-flex items-center gap-2 text-xs font-bold text-emerald-700 hover:underline">
+            Raise Support Request on WhatsApp (+91 83560 79521) →
           </a>
         </div>
       </div>
 
-      <!-- Authenticated Client Dashboard -->
+      <!-- Authenticated Client Dashboard (Read-Only View) -->
       <div id="clientDashboard" class="hidden space-y-6">
         <!-- Client Header & Package Status -->
         <div class="card-surface p-5 sm:p-6">
@@ -158,9 +159,14 @@
                 Capital: <span id="cCapitalDisplay" class="font-mono-num font-bold text-slate-900"></span>
               </p>
             </div>
-            <button onclick="logoutClient()" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">
-              Logout
-            </button>
+            <div class="flex items-center gap-2">
+              <a id="cHeaderSupportBtn" href="https://wa.me/918356079521?text=Hello%20Share%20Market%20Analyzer%20Support%2C%20I%20need%20assistance%20with%20my%20terminal." target="_blank" class="px-3.5 py-2 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold hover:bg-emerald-100">
+                Support Request
+              </a>
+              <button onclick="logoutClient()" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">
+                Logout
+              </button>
+            </div>
           </div>
 
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-5 border-t border-slate-100">
@@ -188,7 +194,7 @@
               <p id="cDueDesc" class="text-xs text-amber-800 mt-0.5">Details here.</p>
             </div>
             <a id="cPayWhatsappBtn" href="#" target="_blank" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">
-              Contact Desk on WhatsApp
+              Raise Request on WhatsApp
             </a>
           </div>
         </div>
@@ -272,7 +278,7 @@
           <div class="flex items-center justify-between mb-4">
             <div>
               <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Your Session P&L & Verified Trade History</h3>
-              <p class="text-xs text-slate-500">Auto-calculated based on your deployed lot allocation • Market-linked setups (no guaranteed returns)</p>
+              <p class="text-xs text-slate-500">Auto-calculated based on your deployed lot allocation • Market-linked setups</p>
             </div>
             <div class="text-right">
               <div class="text-[11px] text-slate-500 font-semibold">Net Cumulative P&L</div>
@@ -287,7 +293,7 @@
       </div>
     </section>
 
-    <!-- ==================== ADMIN VIEW (ONLY VISIBLE TO ADMIN) ==================== -->
+    <!-- ==================== ADMIN VIEW (OWNER MASTER ONLY) ==================== -->
     <section id="adminView" class="hidden space-y-6">
       <div class="card-surface p-5 sm:p-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -627,7 +633,8 @@
 
   <script>
     const ADMIN_PASSCODE = 'sam@4879';
-    const STORAGE_KEY = 'sma_terminal_v7_profitlock';
+    const STORAGE_KEY = 'sma_terminal_v8_dualmode';
+    const CLIENT_LOCK_KEY = 'sma_device_client_only_mode';
 
     const INDEX_SPECS = {
       'NIFTY 50':     { lot: 75,  step: 50,  ltp: 24380, changePct: 0.92, rangePos: 68 },
@@ -640,12 +647,11 @@
     let state = loadState();
     let loggedInClientPhone = sessionStorage.getItem('sma_client_phone') || null;
     let isAdminUnlocked = sessionStorage.getItem('sma_admin_unlocked') === 'true';
+    let isClientLockedDevice = localStorage.getItem(CLIENT_LOCK_KEY) === 'true';
     let lastInviteMessage = '';
     let autoSettleLock = false;
     let latestOptionQuote = null;
     let currentRecommendedSetup = null;
-    let logoTapCount = 0;
-    let logoTapTimer = null;
 
     function loadState() {
       try {
@@ -668,18 +674,17 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    // Secret Admin Access: 3 quick taps on SMA logo OR ?admin=1 in URL
-    function handleSecretAdminTap() {
-      logoTapCount++;
-      clearTimeout(logoTapTimer);
-      if (logoTapCount >= 3) {
-        logoTapCount = 0;
-        openAdminGate();
-        return;
+    function applyHeaderRoleVisibility() {
+      const navClientBtn = document.getElementById('navClientBtn');
+      const navAdminBtn = document.getElementById('navAdminBtn');
+      if (isClientLockedDevice && !isAdminUnlocked) {
+        // Client opened via ?u=<mobile> link -> Hide Admin button completely
+        navAdminBtn.classList.add('hidden');
+        navClientBtn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-white cursor-default';
+      } else {
+        // Master Owner URL -> Show BOTH Client Portal and Admin Terminal buttons
+        navAdminBtn.classList.remove('hidden');
       }
-      logoTapTimer = setTimeout(() => {
-        logoTapCount = 0;
-      }, 900);
     }
 
     // ==================== CLOUD SYNC FOR CLIENTS & INSTANT SUSPEND ====================
@@ -736,6 +741,17 @@
       }
     }
 
+    async function fetchAllCloudClients() {
+      try {
+        const res = await fetch('/api/clients', { cache: 'no-store' });
+        const data = await res.json();
+        if (data && Array.isArray(data.clients) && data.clients.length > 0) {
+          state.clients = data.clients;
+          saveState();
+        }
+      } catch (e) {}
+    }
+
     // ==================== SHORT 1-LINE CLIENT LINK GENERATOR ====================
     function buildShortClientUrl(clientObj) {
       return `${window.location.origin}/?u=${encodeURIComponent(clientObj.phone)}`;
@@ -766,15 +782,27 @@ Capital: ₹${clientObj.capital.toLocaleString('en-IN')} | Due: ₹${due.toLocal
     async function checkUrlParamsOnLoad() {
       const params = new URLSearchParams(window.location.search);
 
-      if (params.get('admin') === '1') {
+      // Owner explicit override (?owner=1 unlocks master dual-button bar if needed)
+      if (params.get('owner') === '1') {
+        localStorage.removeItem(CLIENT_LOCK_KEY);
+        isClientLockedDevice = false;
         window.history.replaceState({}, document.title, window.location.pathname);
-        if (isAdminUnlocked) switchRole('admin');
-        else openAdminGate();
+        applyHeaderRoleVisibility();
         return;
       }
 
       const phoneParam = params.get('u');
-      if (!phoneParam) return;
+      if (!phoneParam) {
+        applyHeaderRoleVisibility();
+        return;
+      }
+
+      // Opened via Client Link (?u=...) -> Lock this device to Client-Only View (no Admin button)
+      localStorage.setItem(CLIENT_LOCK_KEY, 'true');
+      isClientLockedDevice = true;
+      isAdminUnlocked = false;
+      sessionStorage.removeItem('sma_admin_unlocked');
+      applyHeaderRoleVisibility();
 
       const cleanPhone = String(phoneParam).trim();
       const cloudClient = await fetchCloudClientByPhone(cleanPhone);
@@ -1060,7 +1088,6 @@ Capital: ₹${clientObj.capital.toLocaleString('en-IN')} | Due: ₹${due.toLocal
       const loadBtn = document.getElementById('loadRecSetupBtn');
       if (!badge || !titleEl) return;
 
-      // Pick strongest momentum index
       let bestIndex = 'NIFTY 50';
       let bestMove = -1;
       Object.keys(INDEX_SPECS).forEach((name) => {
@@ -1239,7 +1266,6 @@ Capital: ₹${clientObj.capital.toLocaleString('en-IN')} | Due: ₹${due.toLocal
             sig.ltp = liveOptLtp;
             sig.exchangeSymbol = data.option.tradingsymbol || '';
 
-            // Auto Safe Profit-Lock: If trade is up >= +15 pts in profit AND market turns risky, dynamically lower target to lock safe profit!
             const profitPts = liveOptLtp - sig.entry;
             if (isAdminUnlocked && profitPts >= 15 && radar.isRiskyNow && !sig.safeExitTriggered) {
               sig.safeExitTriggered = true;
@@ -1290,30 +1316,35 @@ Capital: ₹${clientObj.capital.toLocaleString('en-IN')} | Due: ₹${due.toLocal
     function switchRole(role) {
       const clientView = document.getElementById('clientView');
       const adminView = document.getElementById('adminView');
-      const navClientBadge = document.getElementById('navClientBadge');
+      const navClientBtn = document.getElementById('navClientBtn');
       const navAdminBtn = document.getElementById('navAdminBtn');
 
+      applyHeaderRoleVisibility();
+
       if (role === 'admin') {
+        if (isClientLockedDevice && !isAdminUnlocked) return;
         if (!isAdminUnlocked) {
           openAdminGate();
           return;
         }
         clientView.classList.add('hidden');
         adminView.classList.remove('hidden');
-        navClientBadge.classList.add('hidden');
-        navAdminBtn.classList.remove('hidden');
-        navAdminBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-white';
+        navAdminBtn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-white';
+        navClientBtn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
         renderAdminWorkspace();
       } else {
         adminView.classList.add('hidden');
         clientView.classList.remove('hidden');
-        navClientBadge.classList.remove('hidden');
-        navAdminBtn.classList.add('hidden');
+        navClientBtn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-white';
+        if (!isClientLockedDevice) {
+          navAdminBtn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+        }
         if (loggedInClientPhone) renderClientDashboard();
       }
     }
 
     function openAdminGate() {
+      if (isClientLockedDevice && !isAdminUnlocked) return;
       if (isAdminUnlocked) {
         switchRole('admin');
         return;
@@ -1359,7 +1390,7 @@ Capital: ₹${clientObj.capital.toLocaleString('en-IN')} | Due: ₹${due.toLocal
       let client = cloudClient || state.clients.find((c) => c.phone === phone);
 
       if (!client || client.password !== pass) {
-        err.textContent = 'Invalid mobile number or terminal password. Contact Share Market Analyzer Desk if you need an ID.';
+        err.textContent = 'Invalid mobile number or terminal password. Raise a support request on WhatsApp (+91 83560 79521) if needed.';
         err.classList.remove('hidden');
         return;
       }
@@ -1424,6 +1455,9 @@ Capital: ₹${clientObj.capital.toLocaleString('en-IN')} | Due: ₹${due.toLocal
       document.getElementById('cStatFee').textContent = `₹${client.totalFee.toLocaleString('en-IN')}`;
       document.getElementById('cStatDue').textContent = `₹${due.toLocaleString('en-IN')}`;
       document.getElementById('cStatDays').textContent = access.validityText;
+
+      const supportMsg = encodeURIComponent(`Hello Share Market Analyzer Support, I am ${client.name} (${client.phone}). I need assistance regarding my F&O Terminal ID.`);
+      document.getElementById('cHeaderSupportBtn').href = `https://wa.me/918356079521?text=${supportMsg}`;
 
       const statusBadge = document.getElementById('cStatusBadge');
       statusBadge.textContent = access.label;
@@ -1828,7 +1862,8 @@ Capital: ₹${clientObj.capital.toLocaleString('en-IN')} | Due: ₹${due.toLocal
       navigator.clipboard.writeText(lastInviteMessage);
     }
 
-    function openManageClientsModal() {
+    async function openManageClientsModal() {
+      await fetchAllCloudClients();
       renderAdminClientsList();
       document.getElementById('manageClientsModal').classList.add('open');
     }
@@ -1916,6 +1951,9 @@ Capital: ₹${clientObj.capital.toLocaleString('en-IN')} | Due: ₹${due.toLocal
     // ==================== INITIALIZATION & CLOCK ====================
     (async () => {
       await checkUrlParamsOnLoad();
+      if (!isClientLockedDevice) {
+        await fetchAllCloudClients();
+      }
       setInterval(() => {
         const clock = document.getElementById('istClock');
         if (clock) clock.textContent = getIstDateInfo().timeFormatted;
@@ -1924,7 +1962,7 @@ Capital: ₹${clientObj.capital.toLocaleString('en-IN')} | Due: ₹${due.toLocal
       setInterval(pollLiveMarket, 3500);
       pollLiveMarket();
 
-      if (isAdminUnlocked) switchRole('admin');
+      if (isAdminUnlocked && !isClientLockedDevice) switchRole('admin');
       else if (loggedInClientPhone) renderClientDashboard();
     })();
   </script>
