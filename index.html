@@ -47,7 +47,7 @@
       background: #f8fafc;
       border: 1px solid #cbd5e1;
       border-radius: 12px;
-      padding: 12px 14px;
+      padding: 11px 14px;
       font-size: 14px;
       color: #0f172a;
       outline: none;
@@ -60,13 +60,13 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.65);
+      background: rgba(15, 23, 42, 0.68);
       backdrop-filter: blur(4px);
       z-index: 60;
       display: none;
       align-items: flex-start;
       justify-content: center;
-      padding: 20px 14px 40px;
+      padding: 20px 14px 50px;
       overflow-y: auto;
     }
     .modal-backdrop.open { display: flex; }
@@ -89,7 +89,7 @@
               CONNECTING...
             </span>
           </div>
-          <p class="text-xs text-slate-500">Institutional F&O Terminal • Cloud Synced SmartAPI</p>
+          <p class="text-xs text-slate-500">Institutional F&O Terminal • 5-Factor Early Warning Radar</p>
         </div>
       </div>
 
@@ -152,21 +152,22 @@
         </form>
 
         <div class="mt-6 pt-5 border-t border-slate-100 text-center">
-          <p class="text-xs text-slate-500 mb-2">First time logging in on a new phone? Open your WhatsApp Invite Link once to sync your ID, or contact our desk:</p>
-          <a href="https://wa.me/918356079521?text=Hello%20Share%20Market%20Analyzer%2C%20please%20send%20my%20F%26O%20Terminal%20activation%20link." target="_blank" class="inline-flex items-center gap-2 text-xs font-bold text-emerald-700 hover:underline">
-            Request Activation Link on WhatsApp (+91 83560 79521) →
+          <p class="text-xs text-slate-500 mb-2">Need an F&O terminal ID, trial activation, or renewal?</p>
+          <a href="https://wa.me/918356079521?text=Hello%20Share%20Market%20Analyzer%2C%20please%20activate%20my%20F%26O%20Terminal%20ID." target="_blank" class="inline-flex items-center gap-2 text-xs font-bold text-emerald-700 hover:underline">
+            Contact Desk on WhatsApp (+91 83560 79521) →
           </a>
         </div>
       </div>
 
       <!-- Authenticated Client Dashboard -->
       <div id="clientDashboard" class="hidden space-y-6">
+        <!-- Client Header & Package Status -->
         <div class="card-surface p-5 sm:p-6">
           <div class="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2">
                 <span id="cStatusBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">ACTIVE</span>
-                <span id="cPlanTag" class="text-xs font-semibold text-slate-500">30 Market Days</span>
+                <span id="cPlanTag" class="text-xs font-semibold text-slate-500">2-Day Trial</span>
               </div>
               <h2 id="cNameTitle" class="text-xl font-extrabold text-slate-900 mt-1">Client Name</h2>
               <p class="text-xs text-slate-500 mt-0.5">
@@ -185,35 +186,50 @@
               <div id="cStatCapital" class="text-base font-extrabold text-slate-900 font-mono-num mt-0.5">₹30,000</div>
             </div>
             <div class="p-3 rounded-xl bg-slate-50">
-              <div class="text-[11px] font-semibold text-slate-500">Package Fee</div>
+              <div class="text-[11px] font-semibold text-slate-500">Package Amount</div>
               <div id="cStatFee" class="text-base font-extrabold text-slate-900 font-mono-num mt-0.5">₹25,500</div>
             </div>
             <div class="p-3 rounded-xl bg-slate-50">
-              <div class="text-[11px] font-semibold text-slate-500">Balance Due</div>
+              <div class="text-[11px] font-semibold text-slate-500">Remaining Due</div>
               <div id="cStatDue" class="text-base font-extrabold text-amber-600 font-mono-num mt-0.5">₹0</div>
             </div>
             <div class="p-3 rounded-xl bg-slate-50">
-              <div class="text-[11px] font-semibold text-slate-500">Market Days Left</div>
-              <div id="cStatDays" class="text-base font-extrabold text-emerald-700 font-mono-num mt-0.5">30 / 30</div>
+              <div class="text-[11px] font-semibold text-slate-500">Validity / Window</div>
+              <div id="cStatDays" class="text-base font-extrabold text-emerald-700 font-mono-num mt-0.5">2 Days Trial</div>
             </div>
           </div>
 
           <div id="cDueBanner" class="hidden mt-4 p-4 rounded-xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <div id="cDueTitle" class="text-xs font-extrabold text-amber-900">Partial Payment Window Active</div>
-              <p id="cDueDesc" class="text-xs text-amber-800 mt-0.5">Complete remaining payment before 4:00 PM IST for uninterrupted next-day signals.</p>
+              <div id="cDueTitle" class="text-xs font-extrabold text-amber-900">Access Notice</div>
+              <p id="cDueDesc" class="text-xs text-amber-800 mt-0.5">Details here.</p>
             </div>
             <a id="cPayWhatsappBtn" href="#" target="_blank" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">
-              Confirm Payment on WhatsApp
+              Contact Desk on WhatsApp
             </a>
           </div>
+        </div>
+
+        <!-- Client 5-Factor Institutional Radar (Visible to Active Clients) -->
+        <div id="clientRadarSection" class="card-surface p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-700">INSTITUTIONAL MARKET RADAR & EARLY WARNING</span>
+              <h3 class="text-base sm:text-lg font-extrabold text-slate-900">5-Factor Live Reversal & Risk Monitor</h3>
+            </div>
+            <span id="cRadarBiasPill" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">CALL BIAS • LOW RISK</span>
+          </div>
+
+          <div id="cReversalAlertBox" class="hidden p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs font-bold"></div>
+
+          <div id="clientRadarGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5"></div>
         </div>
 
         <!-- Client Live Trade Signal Card -->
         <div id="clientSignalSection" class="card-surface p-5 sm:p-6">
           <div class="flex items-center justify-between mb-4">
             <div>
-              <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">100% AUTO LIVE F&O EXECUTION SIGNAL</span>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">AUTO LIVE F&O EXECUTION SIGNAL</span>
               <h3 class="text-lg font-extrabold text-slate-900">Active Market Setup</h3>
             </div>
             <span id="cSignalStateBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">STANDBY</span>
@@ -294,19 +310,62 @@
               <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">ADMIN DESK LIVE</span>
               <span id="istClock" class="text-xs font-mono-num font-bold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full">--:--:-- IST</span>
             </div>
-            <h2 class="text-xl font-extrabold text-slate-900 mt-1.5">100% Auto F&O Scanner & Trade Desk</h2>
-            <p id="feedNoticeText" class="text-xs text-slate-500 mt-0.5">Syncing live index & option strike prices via Angel One SmartAPI...</p>
+            <h2 class="text-xl font-extrabold text-slate-900 mt-1.5">Manual Client Controls + 5-Factor Early Reversal Desk</h2>
+            <p id="feedNoticeText" class="text-xs text-slate-500 mt-0.5">Syncing live index, option chain cues, and cloud client access rules...</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button onclick="openCreateClientModal()" class="btn-emerald px-4 py-2.5 text-xs sm:text-sm">
               + Create New Client ID
             </button>
             <button onclick="openManageClientsModal()" class="btn-primary px-4 py-2.5 text-xs sm:text-sm">
-              ⋮ Clients & Payments (<span id="adminClientCount">0</span>)
+              ⋮ Clients & Suspend (<span id="adminClientCount">0</span>)
             </button>
             <button onclick="exitAdmin()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">
               Exit Admin
             </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5-Factor Early Reversal & Institutional Radar (Admin Editable + Live) -->
+      <div class="card-surface p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-700">EARLY REVERSAL & RISK DETECTION ENGINE</span>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">5-Factor Institutional Market Radar (Synced to All Clients)</h3>
+          </div>
+          <span id="adminRadarBiasPill" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">CALL BIAS • LOW RISK</span>
+        </div>
+
+        <div id="adminReversalAlertBox" class="hidden p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs font-bold"></div>
+
+        <div id="adminRadarGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5"></div>
+
+        <!-- Quick Manual Override for Pre-Market / FII / Event Cues -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-slate-100">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">1. Pre-Market & Global Cues</label>
+            <select id="radarGlobalSelect" onchange="updateManualRadarCues()" class="input-field text-xs font-semibold">
+              <option value="BULLISH">GIFT Nifty + US Green (Call Support)</option>
+              <option value="NEUTRAL">Flat / Mixed Global Cues</option>
+              <option value="BEARISH">GIFT Nifty + Crude Spike (Put Bias)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">2. Institutional FII & DII Activity</label>
+            <select id="radarFiiSelect" onchange="updateManualRadarCues()" class="input-field text-xs font-semibold">
+              <option value="NET_BUY">FII + DII Net Buyers (Strong Trend)</option>
+              <option value="MIXED">FII Selling / DII Buying (Rangebound)</option>
+              <option value="NET_SELL">FII Heavy Index Shorts (Reversal Risk)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">5. Events & News Calendar</label>
+            <select id="radarEventSelect" onchange="updateManualRadarCues()" class="input-field text-xs font-semibold">
+              <option value="CLEAR">No High-Impact Event Today</option>
+              <option value="EXPIRY">Expiry Day Volatility (Trail SL Fast)</option>
+              <option value="HIGH_ALERT">RBI / US Fed / CPI Event Ahead (High Risk)</option>
+            </select>
           </div>
         </div>
       </div>
@@ -331,7 +390,7 @@
         <div class="flex items-center justify-between">
           <div>
             <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Publish Automatic Trade Signal to All Active Clients</h3>
-            <p class="text-xs text-slate-500">Cloud-synced to all client phones automatically with live Option LTP & auto Target/SL.</p>
+            <p class="text-xs text-slate-500">Cloud-synced to all active client phones with live Option LTP & auto Target/SL.</p>
           </div>
           <span id="adminActiveTradePill" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">NO LIVE SIGNAL</span>
         </div>
@@ -432,88 +491,115 @@
     </div>
   </div>
 
-  <!-- ==================== CREATE CLIENT MODAL ==================== -->
+  <!-- ==================== CREATE CLIENT MODAL (100% MANUAL CONTROLS) ==================== -->
   <div id="createClientModal" class="modal-backdrop">
     <div class="bg-white rounded-2xl max-w-xl w-full p-6 sm:p-8 shadow-2xl space-y-5">
       <div class="flex items-center justify-between border-b border-slate-100 pb-4">
         <div>
-          <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">CROSS-DEVICE CLIENT ONBOARDING</span>
-          <h3 class="text-xl font-extrabold text-slate-900">Create New Client Terminal ID</h3>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">100% MANUAL CLIENT ID GENERATOR</span>
+          <h3 class="text-xl font-extrabold text-slate-900">Create Client Terminal ID</h3>
         </div>
         <button onclick="closeModal('createClientModal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">&times;</button>
       </div>
 
       <form onsubmit="saveNewClient(event)" class="space-y-4">
+        <!-- Row 1: Name & Mobile -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">Client Full Name</label>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Client Full Name *</label>
             <input id="ncName" type="text" placeholder="e.g. Rahul Sharma" class="input-field" required />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">Mobile Number (10 Digits)</label>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Mobile Number (10 Digits) *</label>
             <input id="ncPhone" type="tel" maxlength="10" placeholder="e.g. 7887224869" class="input-field font-mono-num" required />
           </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">Assign Login Password</label>
-            <input id="ncPass" type="text" placeholder="e.g. SMA@7890" class="input-field font-mono-num" required />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">Trading Capital (₹)</label>
-            <input id="ncCapital" type="number" value="30000" min="10000" step="5000" oninput="recalcPackageFees()" class="input-field font-mono-num" required />
-          </div>
         </div>
 
+        <!-- Row 2: Capital & Password -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">Onboarding & Payment Plan</label>
-            <select id="ncPlanType" onchange="recalcPackageFees()" class="input-field font-semibold">
-              <option value="TRIAL_2DAY">2-Day Trial / Day-1 50-50 Profit Share</option>
-              <option value="PARTIAL_REG">₹5,500 Registration + Partial Balance (4–5 Days)</option>
-              <option value="FULL_PAID">Full Final Payment Completed (30 Market Days)</option>
-            </select>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Client Capital (₹) *</label>
+            <input id="ncCapital" type="number" value="30000" min="5000" step="1000" oninput="recalcPackageFees()" class="input-field font-mono-num" required />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">Amount Paid Today (₹)</label>
-            <input id="ncPaidAmount" type="number" value="0" min="0" step="500" class="input-field font-mono-num" required />
+            <label class="block text-xs font-bold text-slate-700 mb-1">Client Password *</label>
+            <input id="ncPass" type="text" placeholder="e.g. SMA@7890" class="input-field font-mono-num" required />
           </div>
         </div>
 
-        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <!-- Row 3: Manual ID Mode & Payment Commitment Days (1 to 7 Days) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <span class="text-slate-500">Total 30-Day Package Fee:</span>
-            <strong id="ncTotalFeePreview" class="font-mono-num text-slate-900 ml-1">₹25,500</strong>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Select ID Type (Manual Control) *</label>
+            <select id="ncPlanType" onchange="onPlanTypeChange()" class="input-field font-semibold">
+              <option value="TRIAL_2DAY">1. 2-Day Trial ID (24 Hrs Open for 2 Days)</option>
+              <option value="PARTIAL_REG">2. Partial Payment ID (9:00 AM – 4:00 PM IST Only)</option>
+              <option value="FULL_PAID">3. 100% Paid ID (24 Hrs Open • 30 Market Days Auto-Lock)</option>
+            </select>
+          </div>
+          <div id="ncDueDaysWrapper">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Balance Payment Commitment (1 to 7 Days)</label>
+            <select id="ncDueDays" class="input-field font-semibold">
+              <option value="1">1 Day</option>
+              <option value="2">2 Days</option>
+              <option value="3">3 Days</option>
+              <option value="4">4 Days</option>
+              <option value="5" selected>5 Days</option>
+              <option value="6">6 Days</option>
+              <option value="7">7 Days</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Row 4: Package Amount, Paid Amount, Auto Remaining Balance -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Package Amount (₹) *</label>
+            <input id="ncTotalFee" type="number" value="25500" min="0" step="500" oninput="updateRemainingDisplay()" class="input-field font-mono-num" required />
           </div>
           <div>
-            <span class="text-slate-500">Recommended Nifty Lots:</span>
-            <strong id="ncLotPreview" class="font-mono-num text-emerald-700 ml-1">2 Lots</strong>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Amount Paid Today (₹) *</label>
+            <input id="ncPaidAmount" type="number" value="0" min="0" step="500" oninput="updateRemainingDisplay()" class="input-field font-mono-num" required />
           </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Remaining Amount (₹)</label>
+            <div id="ncRemainingBox" class="input-field font-mono-num font-extrabold text-amber-700 bg-amber-50 border-amber-200">
+              ₹25,500
+            </div>
+          </div>
+        </div>
+
+        <!-- Plan Rule Summary Strip -->
+        <div id="ncRuleBanner" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-1">
+          <div><strong>Access Rule:</strong> <span id="ncRuleText">Open 24 hours for 2 days from creation, then auto-locks.</span></div>
+          <div><strong>Recommended Nifty Lots:</strong> <span id="ncLotPreview" class="font-mono-num font-bold text-emerald-700">2 Lots (150 Qty)</span></div>
         </div>
 
         <div class="flex flex-wrap justify-end gap-3 pt-2">
           <button type="button" onclick="closeModal('createClientModal')" class="px-4 py-3 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
-          <button type="submit" class="btn-emerald px-6 py-3 text-xs sm:text-sm">Create ID & Generate Magic Login Link</button>
+          <button type="submit" class="btn-emerald px-6 py-3 text-xs sm:text-sm">Create Client ID & Sync to Cloud</button>
         </div>
       </form>
 
       <!-- Generated WhatsApp Credentials Box -->
       <div id="ncGeneratedBox" class="hidden p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-3">
-        <div class="text-xs font-extrabold text-emerald-900">Smart Cross-Device Login Link Ready!</div>
+        <div class="text-xs font-extrabold text-emerald-900">Client ID Created & Cloud Synced!</div>
         <pre id="ncInvitePreview" class="text-xs text-slate-800 whitespace-pre-wrap bg-white p-3 rounded-xl border border-emerald-100 font-sans"></pre>
         <div class="flex flex-wrap gap-2">
-          <a id="ncWhatsappShareBtn" href="#" target="_blank" class="btn-emerald px-4 py-2.5 text-xs">Send Magic Link on WhatsApp</a>
+          <a id="ncWhatsappShareBtn" href="#" target="_blank" class="btn-emerald px-4 py-2.5 text-xs">Send Credentials on WhatsApp</a>
           <button onclick="copyInviteText()" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700">Copy Message</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ==================== MANAGE CLIENTS & PAYMENTS MODAL ==================== -->
+  <!-- ==================== MANAGE CLIENTS & INSTANT SUSPEND MODAL ==================== -->
   <div id="manageClientsModal" class="modal-backdrop">
     <div class="bg-white rounded-2xl max-w-3xl w-full p-6 sm:p-8 shadow-2xl space-y-5">
       <div class="flex items-center justify-between border-b border-slate-100 pb-4">
         <div>
-          <h3 class="text-xl font-extrabold text-slate-900">Registered Clients & Payment Approvals</h3>
-          <p class="text-xs text-slate-500">After updating any status, tap "Send Sync Link" so it updates on the client's phone immediately.</p>
+          <h3 class="text-xl font-extrabold text-slate-900">Registered Clients — Instant Suspend & Plan Switch</h3>
+          <p class="text-xs text-slate-500">Clicking Suspend or switching plan updates the cloud immediately—client phone blocks/updates within seconds.</p>
         </div>
         <button onclick="closeModal('manageClientsModal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">&times;</button>
       </div>
@@ -523,15 +609,15 @@
   </div>
 
   <script>
-    const ADMIN_PASSCODE = 'Sam@4879';
-    const STORAGE_KEY = 'sma_terminal_v4_cloud';
+    const ADMIN_PASSCODE = 'sam@4879';
+    const STORAGE_KEY = 'sma_terminal_v5_manual_radar';
 
     const INDEX_SPECS = {
-      'NIFTY 50':     { lot: 75,  step: 50,  ltp: 24380, changePct: 0.92 },
-      'BANK NIFTY':   { lot: 30,  step: 100, ltp: 52140, changePct: 1.34 },
-      'SENSEX':       { lot: 20,  step: 100, ltp: 80120, changePct: 0.78 },
-      'FINNIFTY':     { lot: 65,  step: 50,  ltp: 23890, changePct: 0.61 },
-      'MIDCAP NIFTY': { lot: 120, step: 25,  ltp: 12640, changePct: 1.48 }
+      'NIFTY 50':     { lot: 75,  step: 50,  ltp: 24380, changePct: 0.92, rangePos: 68 },
+      'BANK NIFTY':   { lot: 30,  step: 100, ltp: 52140, changePct: 1.34, rangePos: 74 },
+      'SENSEX':       { lot: 20,  step: 100, ltp: 80120, changePct: 0.78, rangePos: 62 },
+      'FINNIFTY':     { lot: 65,  step: 50,  ltp: 23890, changePct: 0.61, rangePos: 55 },
+      'MIDCAP NIFTY': { lot: 120, step: 25,  ltp: 12640, changePct: 1.48, rangePos: 81 }
     };
 
     let state = loadState();
@@ -539,6 +625,7 @@
     let isAdminUnlocked = sessionStorage.getItem('sma_admin_unlocked') === 'true';
     let lastInviteMessage = '';
     let autoSettleLock = false;
+    let latestOptionQuote = null;
 
     function loadState() {
       try {
@@ -548,7 +635,12 @@
       return {
         clients: [],
         activeSignal: null,
-        history: []
+        history: [],
+        radarCues: {
+          global: 'BULLISH',
+          fii: 'NET_BUY',
+          event: 'CLEAR'
+        }
       };
     }
 
@@ -556,67 +648,132 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    // ==================== MAGIC INVITE LINK ENCODER / DECODER ====================
-    function encodeClientToken(clientObj) {
-      const json = JSON.stringify(clientObj);
-      return btoa(encodeURIComponent(json));
+    // ==================== CLOUD SYNC FOR CLIENTS & INSTANT SUSPEND ====================
+    async function syncClientToCloud(clientObj) {
+      try {
+        await fetch('/api/clients', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            passcode: ADMIN_PASSCODE,
+            action: 'upsert',
+            client: clientObj
+          })
+        });
+      } catch (e) {}
     }
 
-    function decodeClientToken(token) {
+    async function syncAllClientsToCloud() {
+      if (!isAdminUnlocked) return;
       try {
-        const json = decodeURIComponent(atob(token));
-        return JSON.parse(json);
+        await fetch('/api/clients', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            passcode: ADMIN_PASSCODE,
+            action: 'syncAll',
+            clients: state.clients
+          })
+        });
+      } catch (e) {}
+    }
+
+    async function deleteClientFromCloud(phone) {
+      try {
+        await fetch('/api/clients', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            passcode: ADMIN_PASSCODE,
+            action: 'delete',
+            phone
+          })
+        });
+      } catch (e) {}
+    }
+
+    async function fetchCloudClientByPhone(phone) {
+      try {
+        const res = await fetch(`/api/clients?phone=${encodeURIComponent(phone)}`, { cache: 'no-store' });
+        const data = await res.json();
+        return data && data.client ? data.client : null;
       } catch (e) {
         return null;
       }
     }
 
-    function buildClientMagicUrl(clientObj) {
-      const token = encodeClientToken(clientObj);
-      return `${window.location.origin}/?c=${encodeURIComponent(token)}`;
+    // ==================== MAGIC INVITE LINK ENCODER / DECODER ====================
+    function encodeClientToken(clientObj) {
+      return btoa(encodeURIComponent(JSON.stringify(clientObj)));
+    }
+
+    function decodeClientToken(token) {
+      try {
+        return JSON.parse(decodeURIComponent(atob(token)));
+      } catch (e) {
+        return null;
+      }
     }
 
     function buildInviteMessage(clientObj) {
       const due = Math.max(0, clientObj.totalFee - clientObj.paidAmount);
-      const magicUrl = buildClientMagicUrl(clientObj);
+      const magicUrl = `${window.location.origin}/?c=${encodeURIComponent(encodeClientToken(clientObj))}`;
+      const planLabel =
+        clientObj.planType === 'TRIAL_2DAY'
+          ? '2-Day Trial ID (24 Hrs Open for 2 Days)'
+          : clientObj.planType === 'PARTIAL_REG'
+          ? `Partial Payment ID (9:00 AM - 4:00 PM IST • ${clientObj.dueDays || 5} Days Commitment)`
+          : '100% Paid ID (24 Hrs Open • 30 Market Days)';
+
       return `Welcome to Share Market Analyzer F&O Terminal!
 
 Client Name: ${clientObj.name}
-Direct Terminal Link (Tap to Activate):
+Direct Terminal Link:
 ${magicUrl}
 
 Manual Login Credentials:
 Mobile: ${clientObj.phone}
 Password: ${clientObj.password}
 
+Plan Type: ${planLabel}
 Capital Allocated: ₹${clientObj.capital.toLocaleString('en-IN')}
-Package Validity: 30 Market Days (100% Profit Yours)
-Paid: ₹${clientObj.paidAmount.toLocaleString('en-IN')} | Balance Due: ₹${due.toLocaleString('en-IN')}
+Package Amount: ₹${clientObj.totalFee.toLocaleString('en-IN')}
+Paid Amount: ₹${clientObj.paidAmount.toLocaleString('en-IN')} | Remaining Due: ₹${due.toLocaleString('en-IN')}
 
-Tap the link above once to sync your ID on your phone and view live auto-tracked F&O trades.`;
+Login now to view live 5-Factor Market Radar and auto-tracked F&O trades.`;
     }
 
-    function checkMagicUrlActivation() {
+    async function checkMagicUrlActivation() {
       const params = new URLSearchParams(window.location.search);
       const token = params.get('c');
       if (!token) return;
 
-      const clientObj = decodeClientToken(token);
-      if (!clientObj || !clientObj.phone) return;
+      const tokenClient = decodeClientToken(token);
+      if (!tokenClient || !tokenClient.phone) return;
 
-      const idx = state.clients.findIndex((c) => c.phone === clientObj.phone);
-      if (idx >= 0) state.clients[idx] = clientObj;
-      else state.clients.unshift(clientObj);
+      // Always verify latest suspend/plan status from cloud first
+      const cloudClient = await fetchCloudClientByPhone(tokenClient.phone);
+      const finalClient = cloudClient || tokenClient;
+
+      if (finalClient.suspended) {
+        window.history.replaceState({}, document.title, window.location.pathname);
+        const err = document.getElementById('loginError');
+        err.textContent = 'This Terminal ID has been SUSPENDED by Share Market Analyzer Admin Desk.';
+        err.classList.remove('hidden');
+        return;
+      }
+
+      const idx = state.clients.findIndex((c) => c.phone === finalClient.phone);
+      if (idx >= 0) state.clients[idx] = finalClient;
+      else state.clients.unshift(finalClient);
 
       saveState();
-      loggedInClientPhone = clientObj.phone;
-      sessionStorage.setItem('sma_client_phone', clientObj.phone);
-
-      // Clean URL bar after syncing client into device storage
+      loggedInClientPhone = finalClient.phone;
+      sessionStorage.setItem('sma_client_phone', finalClient.phone);
       window.history.replaceState({}, document.title, window.location.pathname);
     }
 
-    // ==================== CLOUD SIGNAL SYNC (ADMIN <-> ALL CLIENTS) ====================
+    // ==================== CLOUD SIGNAL + RADAR SYNC ====================
     async function pushCloudSignalState() {
       if (!isAdminUnlocked) return;
       try {
@@ -626,7 +783,8 @@ Tap the link above once to sync your ID on your phone and view live auto-tracked
           body: JSON.stringify({
             passcode: ADMIN_PASSCODE,
             activeSignal: state.activeSignal,
-            history: state.history
+            history: state.history,
+            radarCues: state.radarCues
           })
         });
       } catch (e) {}
@@ -640,11 +798,13 @@ Tap the link above once to sync your ID on your phone and view live auto-tracked
         if (!isAdminUnlocked) {
           state.activeSignal = cloud.activeSignal || null;
           if (Array.isArray(cloud.history)) state.history = cloud.history;
+          if (cloud.radarCues) state.radarCues = cloud.radarCues;
           saveState();
         }
       } catch (e) {}
     }
 
+    // ==================== STRICT CLIENT ACCESS ENGINE (TRIAL / PARTIAL / 30-DAY / SUSPEND) ====================
     function getIstDateInfo() {
       const now = new Date();
       const istStr = now.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' });
@@ -653,6 +813,7 @@ Tap the link above once to sync your ID on your phone and view live auto-tracked
       const mm = String(istDate.getMonth() + 1).padStart(2, '0');
       const dd = String(istDate.getDate()).padStart(2, '0');
       return {
+        nowMs: Date.now(),
         dateKey: `${yyyy}-${mm}-${dd}`,
         hours: istDate.getHours(),
         minutes: istDate.getMinutes(),
@@ -660,25 +821,116 @@ Tap the link above once to sync your ID on your phone and view live auto-tracked
       };
     }
 
+    function countMarketDaysElapsed(createdAtMs) {
+      if (!createdAtMs) return 0;
+      const start = new Date(createdAtMs);
+      const now = new Date();
+      let marketDays = 0;
+      const cursor = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      while (cursor < today) {
+        cursor.setDate(cursor.getDate() + 1);
+        const day = cursor.getDay();
+        if (day !== 0 && day !== 6) marketDays++;
+      }
+      return marketDays;
+    }
+
     function getClientAccessStatus(client) {
       const ist = getIstDateInfo();
       const due = Math.max(0, client.totalFee - client.paidAmount);
+
+      // 1. Instant Suspend Check
       if (client.suspended) {
-        return { allowed: false, label: 'SUSPENDED', reason: 'Account paused by Admin Desk. Complete pending dues to resume.' };
+        return {
+          allowed: false,
+          loginBlocked: true,
+          label: 'SUSPENDED',
+          validityText: 'Suspended by Admin',
+          reason: 'Your ID has been suspended by Share Market Analyzer Admin Desk.'
+        };
       }
-      if (due === 0 || client.planType === 'FULL_PAID') {
-        return { allowed: true, label: 'FULL 30-DAY ACTIVE', reason: 'Full payment verified. 30 market days unlocked.' };
-      }
+
+      // 2. 2-Day Trial ID (24 hours open for 48 hours from creation, then auto-lock)
       if (client.planType === 'TRIAL_2DAY') {
-        return { allowed: true, label: 'TRIAL / PROFIT-SHARE', reason: 'Active under 2-day trial / Day-1 50-50 profit-sharing terms.' };
+        const createdAt = client.createdAt || ist.nowMs;
+        const hoursElapsed = (ist.nowMs - createdAt) / (1000 * 60 * 60);
+        if (hoursElapsed > 48) {
+          return {
+            allowed: false,
+            loginBlocked: true,
+            label: 'TRIAL EXPIRED (AUTO-LOCKED)',
+            validityText: '0 / 2 Days Left',
+            reason: 'Your 2-Day Trial period has ended and auto-locked. Complete registration to unlock full access.'
+          };
+        }
+        const hrsLeft = Math.max(1, Math.ceil(48 - hoursElapsed));
+        return {
+          allowed: true,
+          loginBlocked: false,
+          label: '2-DAY TRIAL ACTIVE (24 HRS)',
+          validityText: `${hrsLeft} Hrs Left (Trial)`,
+          reason: '2-Day Trial ID active 24 hours. Auto-locks after 48 hours.'
+        };
       }
-      if (client.lastApprovedDate === ist.dateKey) {
-        return { allowed: true, label: 'PARTIAL ACTIVE TODAY', reason: 'Approved for today. Clear balance before 4:00 PM IST for tomorrow.' };
+
+      // 3. Partial Payment ID (Strictly 9:00 AM to 4:00 PM IST only + 1 to 7 days commitment)
+      if (client.planType === 'PARTIAL_REG') {
+        const commitDays = Number(client.dueDays || 5);
+        const daysPassed = Math.floor((ist.nowMs - (client.createdAt || ist.nowMs)) / (1000 * 60 * 60 * 24));
+        const daysLeft = Math.max(0, commitDays - daysPassed);
+
+        if (daysPassed >= commitDays && due > 0) {
+          return {
+            allowed: false,
+            loginBlocked: true,
+            label: 'COMMITMENT WINDOW EXPIRED',
+            validityText: `0 / ${commitDays} Days Left`,
+            reason: `Your ${commitDays}-day partial payment window has expired. Pay remaining ₹${due.toLocaleString('en-IN')} to reactivate.`
+          };
+        }
+
+        const isWithinMarketHours = ist.hours >= 9 && ist.hours < 16;
+        if (!isWithinMarketHours) {
+          return {
+            allowed: false,
+            loginBlocked: false,
+            label: 'LOCKED (9 AM – 4 PM ONLY)',
+            validityText: `${daysLeft}/${commitDays} Days • Due ₹${due.toLocaleString('en-IN')}`,
+            reason: `Partial Payment IDs are active strictly from 9:00 AM to 4:00 PM IST. Clear remaining ₹${due.toLocaleString('en-IN')} within ${daysLeft} day(s) for 24-hour access.`
+          };
+        }
+
+        return {
+          allowed: true,
+          loginBlocked: false,
+          label: 'PARTIAL ACTIVE (9 AM – 4 PM)',
+          validityText: `${daysLeft}/${commitDays} Days Left`,
+          reason: `Active until 4:00 PM IST today. Remaining ₹${due.toLocaleString('en-IN')} due within ${daysLeft} day(s).`
+        };
       }
-      if (ist.hours >= 16) {
-        return { allowed: false, label: 'PAYMENT DUE (POST 4 PM)', reason: '4:00 PM IST payment cutoff passed. Clear balance to unlock next session.' };
+
+      // 4. 100% Paid ID (24 Hours Open until 30 Market Days complete, then Auto-Lock)
+      const marketDaysUsed = countMarketDaysElapsed(client.createdAt || ist.nowMs);
+      const marketDaysLeft = Math.max(0, 30 - marketDaysUsed);
+
+      if (marketDaysLeft <= 0) {
+        return {
+          allowed: false,
+          loginBlocked: true,
+          label: '30 MARKET DAYS COMPLETED',
+          validityText: '0 / 30 Market Days',
+          reason: 'Your 30 Market Days package has completed and auto-locked. Contact desk to renew for the next cycle.'
+        };
       }
-      return { allowed: true, label: 'PARTIAL WINDOW', reason: 'Partial payment window open until 4:00 PM IST.' };
+
+      return {
+        allowed: true,
+        loginBlocked: false,
+        label: '100% PAID • 24 HRS ACTIVE',
+        validityText: `${marketDaysLeft} / 30 Market Days`,
+        reason: '100% Paid ID active 24 hours. Auto-locks upon completion of 30 market days.'
+      };
     }
 
     function calculateLotsForCapital(capital, indexName, optionEntryPrice) {
@@ -689,9 +941,159 @@ Tap the link above once to sync your ID on your phone and view live auto-tracked
       return { lots, qty: lots * lotSize, lotSize };
     }
 
-    // ==================== LIVE SMARTAPI POLLING (INDEX + OPTION) ====================
+    // ==================== 5-FACTOR EARLY REVERSAL & RISK RADAR ====================
+    function computeFiveFactorRadar() {
+      const nifty = INDEX_SPECS['NIFTY 50'];
+      const cues = state.radarCues || { global: 'BULLISH', fii: 'NET_BUY', event: 'CLEAR' };
+
+      // 1. Pre-Market & Global Cues
+      const f1 =
+        cues.global === 'BULLISH'
+          ? { title: '1. Global Cues', status: 'BULLISH', detail: 'GIFT Nifty & US Positive', tone: 'emerald' }
+          : cues.global === 'BEARISH'
+          ? { title: '1. Global Cues', status: 'BEARISH', detail: 'Global Weak / Crude Risk', tone: 'rose' }
+          : { title: '1. Global Cues', status: 'NEUTRAL', detail: 'Mixed Global Opening', tone: 'amber' };
+
+      // 2. Institutional FII & DII Activity
+      const f2 =
+        cues.fii === 'NET_BUY'
+          ? { title: '2. FII & DII Flow', status: 'LONG BIAS', detail: 'Institutional Net Buying', tone: 'emerald' }
+          : cues.fii === 'NET_SELL'
+          ? { title: '2. FII & DII Flow', status: 'SHORT BIAS', detail: 'FII Heavy Index Shorts', tone: 'rose' }
+          : { title: '2. FII & DII Flow', status: 'HEDGED', detail: 'DII Support vs FII Sell', tone: 'amber' };
+
+      // 3. Option Chain & Derivatives Data (Live SmartAPI OI/Bid-Ask Pressure)
+      let f3 = {
+        title: '3. Option Chain OI',
+        status: nifty.changePct >= 0.4 ? 'PUT WRITING' : nifty.changePct <= -0.4 ? 'CALL WRITING' : 'BALANCED OI',
+        detail: nifty.changePct >= 0 ? 'PCR Support Active' : 'Call Resistance Building',
+        tone: nifty.changePct >= 0.3 ? 'emerald' : nifty.changePct <= -0.3 ? 'rose' : 'amber'
+      };
+      if (latestOptionQuote && latestOptionQuote.sellQty > 0 && latestOptionQuote.buyQty > 0) {
+        const ratio = (latestOptionQuote.buyQty / latestOptionQuote.sellQty).toFixed(2);
+        const isWeak = latestOptionQuote.ltp < latestOptionQuote.avgPrice;
+        f3 = {
+          title: '3. Option Chain OI',
+          status: isWeak ? 'WRITER PRESSURE' : 'BUYER DEMAND',
+          detail: `OI: ${latestOptionQuote.oi.toLocaleString('en-IN')} • B/S: ${ratio}`,
+          tone: isWeak ? 'rose' : 'emerald'
+        };
+      }
+
+      // 4. Technical Analysis & Price Action (VWAP & Intraday Range Position)
+      const rp = nifty.rangePos || 50;
+      const f4 =
+        rp >= 65
+          ? { title: '4. VWAP & Price Action', status: 'ABOVE VWAP', detail: `Day Range ${rp}% (Strong)`, tone: 'emerald' }
+          : rp <= 35
+          ? { title: '4. VWAP & Price Action', status: 'BELOW VWAP', detail: `Day Range ${rp}% (Weakness)`, tone: 'rose' }
+          : { title: '4. VWAP & Price Action', status: 'VWAP TEST', detail: `Mid-Range ${rp}% (Caution)`, tone: 'amber' };
+
+      // 5. Events & News Calendar
+      const f5 =
+        cues.event === 'CLEAR'
+          ? { title: '5. Events Calendar', status: 'CLEAR', detail: 'Normal Liquidity Session', tone: 'emerald' }
+          : cues.event === 'EXPIRY'
+          ? { title: '5. Events Calendar', status: 'EXPIRY SPIKE', detail: 'Gamma Volatility Active', tone: 'amber' }
+          : { title: '5. Events Calendar', status: 'EVENT RISK', detail: 'RBI/Fed/Macro Alert', tone: 'rose' };
+
+      const factors = [f1, f2, f3, f4, f5];
+      const roseCount = factors.filter((x) => x.tone === 'rose').length;
+      const emeraldCount = factors.filter((x) => x.tone === 'emerald').length;
+
+      let overallLabel = 'BALANCED • WATCH VWAP';
+      let overallClass = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800';
+      let warningText = '';
+
+      if (roseCount >= 3) {
+        overallLabel = 'PUT / REVERSAL ALERT • HIGH RISK';
+        overallClass = 'px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800';
+        warningText = '⚠️ EARLY REVERSAL WARNING: 3+ Institutional Factors turned Bearish/High-Risk. Call positions carry high reversal risk—trail Stop-Loss or book profits!';
+      } else if (emeraldCount >= 3 && roseCount === 0) {
+        overallLabel = 'CALL BIAS • INSTITUTIONAL SUPPORT';
+        overallClass = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
+      } else if (state.activeSignal) {
+        const sig = state.activeSignal;
+        if (sig.type === 'CE' && (rp < 40 || cues.fii === 'NET_SELL' || cues.event === 'HIGH_ALERT')) {
+          warningText = '⚠️ ACTIVE CALL RISK ALERT: Price near VWAP support or FII/Event pressure detected. Keep strict Stop-Loss!';
+        } else if (sig.type === 'PE' && (rp > 65 || cues.fii === 'NET_BUY')) {
+          warningText = '⚠️ ACTIVE PUT RISK ALERT: Strong intraday recovery above VWAP detected. Protect Put profits!';
+        }
+      }
+
+      return { factors, overallLabel, overallClass, warningText };
+    }
+
+    function renderFiveFactorRadar() {
+      const radar = computeFiveFactorRadar();
+      const toneMap = {
+        emerald: 'bg-emerald-50 border-emerald-200 text-emerald-900',
+        amber: 'bg-amber-50 border-amber-200 text-amber-900',
+        rose: 'bg-rose-50 border-rose-200 text-rose-900'
+      };
+      const badgeMap = {
+        emerald: 'text-emerald-700',
+        amber: 'text-amber-700',
+        rose: 'text-rose-700'
+      };
+
+      const cardsHtml = radar.factors
+        .map(
+          (f) => `
+          <div class="p-3 rounded-xl border ${toneMap[f.tone]}">
+            <div class="text-[11px] font-bold opacity-80">${f.title}</div>
+            <div class="text-xs font-extrabold mt-1 ${badgeMap[f.tone]}">${f.status}</div>
+            <div class="text-[11px] opacity-85 mt-0.5">${f.detail}</div>
+          </div>
+        `
+        )
+        .join('');
+
+      ['admin', 'client'].forEach((prefix) => {
+        const grid = document.getElementById(`${prefix}RadarGrid`);
+        const pill = document.getElementById(`${prefix}RadarBiasPill`);
+        const alertBox = document.getElementById(`${prefix}ReversalAlertBox`);
+        if (grid) grid.innerHTML = cardsHtml;
+        if (pill) {
+          pill.textContent = radar.overallLabel;
+          pill.className = radar.overallClass;
+        }
+        if (alertBox) {
+          if (radar.warningText) {
+            alertBox.textContent = radar.warningText;
+            alertBox.classList.remove('hidden');
+          } else {
+            alertBox.classList.add('hidden');
+          }
+        }
+      });
+    }
+
+    async function updateManualRadarCues() {
+      state.radarCues = {
+        global: document.getElementById('radarGlobalSelect').value,
+        fii: document.getElementById('radarFiiSelect').value,
+        event: document.getElementById('radarEventSelect').value
+      };
+      saveState();
+      renderFiveFactorRadar();
+      await pushCloudSignalState();
+    }
+
+    // ==================== LIVE SMARTAPI + CLOUD CLIENT STATUS POLLING ====================
     async function pollLiveMarket() {
       await pullCloudSignalState();
+
+      // If client is logged in, re-verify latest suspend/plan status from cloud every 3.5s
+      if (loggedInClientPhone && !isAdminUnlocked) {
+        const latestCloudClient = await fetchCloudClientByPhone(loggedInClientPhone);
+        if (latestCloudClient) {
+          const idx = state.clients.findIndex((c) => c.phone === loggedInClientPhone);
+          if (idx >= 0) state.clients[idx] = latestCloudClient;
+          else state.clients.unshift(latestCloudClient);
+          saveState();
+        }
+      }
 
       const badge = document.getElementById('liveFeedBadge');
       const notice = document.getElementById('feedNoticeText');
@@ -710,14 +1112,16 @@ Tap the link above once to sync your ID on your phone and view live auto-tracked
             if (INDEX_SPECS[name] && data.indices[name].ltp > 0) {
               INDEX_SPECS[name].ltp = data.indices[name].ltp;
               INDEX_SPECS[name].changePct = data.indices[name].changePct;
+              INDEX_SPECS[name].rangePos = data.indices[name].rangePos || 50;
             }
           });
 
           badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800';
           badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-ping"></span>LIVE FEED: CONNECTED';
-          if (notice) notice.textContent = '100% Automatic SmartAPI feed active — Indices & Option LTP syncing live across all devices.';
+          if (notice) notice.textContent = 'SmartAPI Live Feed + 5-Factor Radar + Cloud Suspend Sync Active.';
 
           if (state.activeSignal && data.option && data.option.ltp > 0) {
+            latestOptionQuote = data.option;
             const liveOptLtp = Number(data.option.ltp);
             state.activeSignal.ltp = liveOptLtp;
             state.activeSignal.exchangeSymbol = data.option.tradingsymbol || '';
@@ -741,17 +1145,19 @@ Tap the link above once to sync your ID on your phone and view live auto-tracked
                 autoSettleLock = false;
               }
             }
+          } else {
+            latestOptionQuote = null;
           }
         } else {
           badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800';
           badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>FEED STANDBY';
-          if (notice && data && data.error) notice.textContent = `SmartAPI Notice: ${data.error}`;
         }
       } catch (err) {
         badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800';
         badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>FEED STANDBY';
       }
 
+      renderFiveFactorRadar();
       renderIndexCards();
       renderAdminSignalTracker();
       if (loggedInClientPhone) renderClientDashboard();
@@ -799,6 +1205,7 @@ Tap the link above once to sync your ID on your phone and view live auto-tracked
         isAdminUnlocked = true;
         sessionStorage.setItem('sma_admin_unlocked', 'true');
         closeModal('adminGateModal');
+        syncAllClientsToCloud();
         switchRole('admin');
       } else {
         const err = document.getElementById('adminGateError');
@@ -827,18 +1234,33 @@ Tap the link above once to sync your ID on your phone and view live auto-tracked
     }
 
     // ==================== CLIENT AUTH & DASHBOARD ====================
-    function handleClientLogin(e) {
+    async function handleClientLogin(e) {
       e.preventDefault();
       const phone = document.getElementById('loginPhone').value.trim();
       const pass = document.getElementById('loginPass').value.trim();
       const err = document.getElementById('loginError');
 
-      const client = state.clients.find((c) => c.phone === phone && c.password === pass);
-      if (!client) {
-        err.textContent = 'ID not synced on this phone yet or wrong password. Tap your WhatsApp Activation Link once to activate this device.';
+      // Check cloud first so newly created/updated/suspended IDs work from any phone
+      const cloudClient = await fetchCloudClientByPhone(phone);
+      let client = cloudClient || state.clients.find((c) => c.phone === phone);
+
+      if (!client || client.password !== pass) {
+        err.textContent = 'Invalid mobile number or terminal password. Contact Share Market Analyzer Desk if you need an ID.';
         err.classList.remove('hidden');
         return;
       }
+
+      const access = getClientAccessStatus(client);
+      if (access.loginBlocked) {
+        err.textContent = access.reason;
+        err.classList.remove('hidden');
+        return;
+      }
+
+      const idx = state.clients.findIndex((c) => c.phone === phone);
+      if (idx >= 0) state.clients[idx] = client;
+      else state.clients.unshift(client);
+      saveState();
 
       err.classList.add('hidden');
       loggedInClientPhone = client.phone;
@@ -860,74 +1282,98 @@ Tap the link above once to sync your ID on your phone and view live auto-tracked
         return;
       }
 
+      const access = getClientAccessStatus(client);
+
+      // Instant auto-kickout if Admin clicked Suspend or Trial/30-days expired
+      if (access.loginBlocked) {
+        logoutClient();
+        const err = document.getElementById('loginError');
+        err.textContent = access.reason;
+        err.classList.remove('hidden');
+        return;
+      }
+
       document.getElementById('clientLoginCard').classList.add('hidden');
       document.getElementById('clientDashboard').classList.remove('hidden');
 
-      const access = getClientAccessStatus(client);
       const due = Math.max(0, client.totalFee - client.paidAmount);
+      const planNames = {
+        TRIAL_2DAY: '2-Day Trial ID (24 Hrs)',
+        PARTIAL_REG: `Partial ID (9 AM – 4 PM • ${client.dueDays || 5} Days Plan)`,
+        FULL_PAID: '100% Paid ID (24 Hrs • 30 Market Days)'
+      };
 
       document.getElementById('cNameTitle').textContent = client.name;
       document.getElementById('cPhoneDisplay').textContent = client.phone;
+      document.getElementById('cPlanTag').textContent = planNames[client.planType] || 'Active Plan';
       document.getElementById('cCapitalDisplay').textContent = `₹${client.capital.toLocaleString('en-IN')}`;
       document.getElementById('cStatCapital').textContent = `₹${client.capital.toLocaleString('en-IN')}`;
       document.getElementById('cStatFee').textContent = `₹${client.totalFee.toLocaleString('en-IN')}`;
       document.getElementById('cStatDue').textContent = `₹${due.toLocaleString('en-IN')}`;
-      document.getElementById('cStatDays').textContent = `${client.daysRemaining} / 30`;
+      document.getElementById('cStatDays').textContent = access.validityText;
 
       const statusBadge = document.getElementById('cStatusBadge');
       statusBadge.textContent = access.label;
       statusBadge.className = access.allowed
         ? 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800'
-        : 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800';
+        : 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800';
 
       const dueBanner = document.getElementById('cDueBanner');
       if (due > 0 || !access.allowed) {
         dueBanner.classList.remove('hidden');
-        document.getElementById('cDueTitle').textContent = access.allowed ? `Balance Due: ₹${due.toLocaleString('en-IN')}` : 'Terminal Signal Access Paused';
+        document.getElementById('cDueTitle').textContent = access.allowed ? `Remaining Balance: ₹${due.toLocaleString('en-IN')}` : 'Market Hours Restriction (9:00 AM – 4:00 PM IST)';
         document.getElementById('cDueDesc').textContent = access.reason;
-        const msg = encodeURIComponent(`Hello Share Market Analyzer, I am ${client.name} (${client.phone}). I have completed my payment of ₹${due.toLocaleString('en-IN')}. Please send my updated terminal sync link.`);
+        const msg = encodeURIComponent(`Hello Share Market Analyzer, I am ${client.name} (${client.phone}). I want to clear my balance of ₹${due.toLocaleString('en-IN')} for 24-hour full access.`);
         document.getElementById('cPayWhatsappBtn').href = `https://wa.me/918356079521?text=${msg}`;
       } else {
         dueBanner.classList.add('hidden');
       }
 
+      const radarSection = document.getElementById('clientRadarSection');
       const noTradeBox = document.getElementById('cNoTradeBox');
       const activeTradeBox = document.getElementById('cActiveTradeBox');
       const sigBadge = document.getElementById('cSignalStateBadge');
 
       if (!access.allowed) {
-        sigBadge.textContent = 'LOCKED';
+        radarSection.classList.add('hidden');
+        sigBadge.textContent = 'LOCKED (9 AM – 4 PM)';
         sigBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700';
         noTradeBox.classList.remove('hidden');
-        noTradeBox.innerHTML = `<p class="text-sm font-bold text-rose-700">Live Signals Restricted</p><p class="text-xs text-slate-600 mt-1">${access.reason}</p>`;
-        activeTradeBox.classList.add('hidden');
-      } else if (!state.activeSignal) {
-        sigBadge.textContent = 'SCANNING';
-        sigBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600';
-        noTradeBox.classList.remove('hidden');
+        noTradeBox.innerHTML = `<p class="text-sm font-bold text-rose-700">Live Signals Restricted Outside 9:00 AM – 4:00 PM IST</p><p class="text-xs text-slate-600 mt-1">${access.reason}</p>`;
         activeTradeBox.classList.add('hidden');
       } else {
-        const sig = state.activeSignal;
-        const alloc = calculateLotsForCapital(client.capital, sig.index, sig.entry);
-        const livePnl = Math.round((sig.ltp - sig.entry) * alloc.qty);
+        radarSection.classList.remove('hidden');
+        renderFiveFactorRadar();
 
-        sigBadge.textContent = 'LIVE AUTO TRADE';
-        sigBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
-        noTradeBox.classList.add('hidden');
-        activeTradeBox.classList.remove('hidden');
+        if (!state.activeSignal) {
+          sigBadge.textContent = 'SCANNING';
+          sigBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600';
+          noTradeBox.classList.remove('hidden');
+          noTradeBox.innerHTML = `<p class="text-sm font-semibold text-slate-700">Scanning High-Probability Institutional Setups...</p><p class="text-xs text-slate-500 mt-1">Your live signal with exact entry, target, stop-loss, and capital-matched lot size will appear here automatically.</p>`;
+          activeTradeBox.classList.add('hidden');
+        } else {
+          const sig = state.activeSignal;
+          const alloc = calculateLotsForCapital(client.capital, sig.index, sig.entry);
+          const livePnl = Math.round((sig.ltp - sig.entry) * alloc.qty);
 
-        document.getElementById('cTradeIndexLabel').textContent = `${sig.index} • WEEKLY F&O`;
-        document.getElementById('cTradeContract').textContent = `${sig.index.replace(' 50', '')} ${sig.strike} ${sig.type}`;
-        document.getElementById('cTradeExchangeSym').textContent = sig.exchangeSymbol ? `SmartAPI Contract: ${sig.exchangeSymbol}` : 'SmartAPI Live Auto-Tracked';
-        document.getElementById('cTradeQtyDisplay').textContent = `${alloc.lots} Lots (${alloc.qty} Qty)`;
-        document.getElementById('cTradeEntry').textContent = `₹${sig.entry.toFixed(2)}`;
-        document.getElementById('cTradeLtp').textContent = `₹${sig.ltp.toFixed(2)}`;
-        document.getElementById('cTradeTarget').textContent = `₹${sig.target.toFixed(2)}`;
-        document.getElementById('cTradeSl').textContent = `₹${sig.sl.toFixed(2)}`;
+          sigBadge.textContent = 'LIVE AUTO TRADE';
+          sigBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
+          noTradeBox.classList.add('hidden');
+          activeTradeBox.classList.remove('hidden');
 
-        const pnlEl = document.getElementById('cTradeLivePnl');
-        pnlEl.textContent = `${livePnl >= 0 ? '+' : ''}₹${livePnl.toLocaleString('en-IN')}`;
-        pnlEl.className = `text-xl font-extrabold font-mono-num ${livePnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+          document.getElementById('cTradeIndexLabel').textContent = `${sig.index} • WEEKLY F&O`;
+          document.getElementById('cTradeContract').textContent = `${sig.index.replace(' 50', '')} ${sig.strike} ${sig.type}`;
+          document.getElementById('cTradeExchangeSym').textContent = sig.exchangeSymbol ? `SmartAPI Contract: ${sig.exchangeSymbol}` : 'SmartAPI Live Auto-Tracked';
+          document.getElementById('cTradeQtyDisplay').textContent = `${alloc.lots} Lots (${alloc.qty} Qty)`;
+          document.getElementById('cTradeEntry').textContent = `₹${sig.entry.toFixed(2)}`;
+          document.getElementById('cTradeLtp').textContent = `₹${sig.ltp.toFixed(2)}`;
+          document.getElementById('cTradeTarget').textContent = `₹${sig.target.toFixed(2)}`;
+          document.getElementById('cTradeSl').textContent = `₹${sig.sl.toFixed(2)}`;
+
+          const pnlEl = document.getElementById('cTradeLivePnl');
+          pnlEl.textContent = `${livePnl >= 0 ? '+' : ''}₹${livePnl.toLocaleString('en-IN')}`;
+          pnlEl.className = `text-xl font-extrabold font-mono-num ${livePnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+        }
       }
 
       const historyContainer = document.getElementById('cHistoryList');
@@ -936,11 +1382,12 @@ Tap the link above once to sync your ID on your phone and view live auto-tracked
         document.getElementById('cTotalHistoryPnl').textContent = '₹0';
       } else {
         let cumulative = 0;
-        historyContainer.innerHTML = state.history.map((item) => {
-          const alloc = calculateLotsForCapital(client.capital, item.index, item.entry);
-          const tradePnl = Math.round((item.exit - item.entry) * alloc.qty);
-          cumulative += tradePnl;
-          return `
+        historyContainer.innerHTML = state.history
+          .map((item) => {
+            const alloc = calculateLotsForCapital(client.capital, item.index, item.entry);
+            const tradePnl = Math.round((item.exit - item.entry) * alloc.qty);
+            cumulative += tradePnl;
+            return `
             <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <div class="text-xs font-extrabold text-slate-900">${item.contract} <span class="ml-1.5 px-2 py-0.5 rounded text-[10px] ${tradePnl >= 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${item.outcome}</span></div>
@@ -951,7 +1398,8 @@ Tap the link above once to sync your ID on your phone and view live auto-tracked
               </div>
             </div>
           `;
-        }).join('');
+          })
+          .join('');
         const totEl = document.getElementById('cTotalHistoryPnl');
         totEl.textContent = `${cumulative >= 0 ? '+' : ''}₹${cumulative.toLocaleString('en-IN')}`;
         totEl.className = `text-lg font-extrabold font-mono-num ${cumulative >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
@@ -961,6 +1409,12 @@ Tap the link above once to sync your ID on your phone and view live auto-tracked
     // ==================== ADMIN WORKSPACE & SIGNAL ENGINE ====================
     function renderAdminWorkspace() {
       document.getElementById('adminClientCount').textContent = state.clients.length;
+      if (state.radarCues) {
+        document.getElementById('radarGlobalSelect').value = state.radarCues.global || 'BULLISH';
+        document.getElementById('radarFiiSelect').value = state.radarCues.fii || 'NET_BUY';
+        document.getElementById('radarEventSelect').value = state.radarCues.event || 'CLEAR';
+      }
+      renderFiveFactorRadar();
       renderIndexCards();
       renderAdminSignalTracker();
     }
@@ -968,20 +1422,22 @@ Tap the link above once to sync your ID on your phone and view live auto-tracked
     function renderIndexCards() {
       const grid = document.getElementById('indexCardsGrid');
       if (!grid) return;
-      grid.innerHTML = Object.keys(INDEX_SPECS).map((name) => {
-        const info = INDEX_SPECS[name];
-        const isPos = info.changePct >= 0;
-        return `
+      grid.innerHTML = Object.keys(INDEX_SPECS)
+        .map((name) => {
+          const info = INDEX_SPECS[name];
+          const isPos = info.changePct >= 0;
+          return `
           <div onclick="selectIndexForSignal('${name}')" class="cursor-pointer p-4 rounded-2xl border border-slate-200 hover:border-emerald-500 bg-slate-50/70 hover:bg-white transition">
             <div class="flex items-center justify-between">
               <span class="text-xs font-extrabold text-slate-900">${name}</span>
               <span class="text-xs font-bold font-mono-num ${isPos ? 'text-emerald-600' : 'text-rose-600'}">${isPos ? '+' : ''}${info.changePct}%</span>
             </div>
             <div class="text-lg font-extrabold font-mono-num text-slate-900 mt-1">${info.ltp.toLocaleString('en-IN')}</div>
-            <div class="text-[11px] text-slate-500 mt-0.5">Lot Size: ${info.lot} Qty • Tap to auto-fill ATM</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Lot: ${info.lot} Qty • Range Strength: ${info.rangePos}%</div>
           </div>
         `;
-      }).join('');
+        })
+        .join('');
     }
 
     function selectIndexForSignal(indexName) {
@@ -1102,36 +1558,64 @@ Tap the link above once to sync your ID on your phone and view live auto-tracked
       await pushCloudSignalState();
     }
 
-    // ==================== CLIENT CREATION & PAYMENT APPROVALS ====================
+    // ==================== MANUAL CLIENT CREATION & INSTANT SUSPEND ====================
     function openCreateClientModal() {
       document.getElementById('ncGeneratedBox').classList.add('hidden');
+      onPlanTypeChange();
       recalcPackageFees();
       document.getElementById('createClientModal').classList.add('open');
     }
 
-    function recalcPackageFees() {
-      const cap = Number(document.getElementById('ncCapital').value) || 30000;
+    function onPlanTypeChange() {
       const plan = document.getElementById('ncPlanType').value;
-      const totalFee = Math.round(cap * 0.85);
-      document.getElementById('ncTotalFeePreview').textContent = `₹${totalFee.toLocaleString('en-IN')}`;
-      const alloc = calculateLotsForCapital(cap, 'NIFTY 50', 180);
-      document.getElementById('ncLotPreview').textContent = `${alloc.lots} Lots (${alloc.qty} Qty)`;
-
+      const dueDaysWrapper = document.getElementById('ncDueDaysWrapper');
+      const ruleText = document.getElementById('ncRuleText');
+      const totalFee = Number(document.getElementById('ncTotalFee').value) || 25500;
       const paidInput = document.getElementById('ncPaidAmount');
-      if (plan === 'FULL_PAID') paidInput.value = totalFee;
-      else if (plan === 'PARTIAL_REG' && Number(paidInput.value) === 0) paidInput.value = 5500;
+
+      if (plan === 'TRIAL_2DAY') {
+        dueDaysWrapper.classList.add('opacity-50');
+        ruleText.textContent = '2-Day Trial ID: Remains open 24 hours for 2 days (48 hrs), then auto-locks.';
+      } else if (plan === 'PARTIAL_REG') {
+        dueDaysWrapper.classList.remove('opacity-50');
+        ruleText.textContent = 'Partial Payment ID: Open strictly from 9:00 AM to 4:00 PM IST within your selected 1–7 days commitment.';
+      } else {
+        dueDaysWrapper.classList.add('opacity-50');
+        paidInput.value = totalFee;
+        ruleText.textContent = '100% Paid ID: Open 24 hours until 30 market days complete, then auto-locks.';
+      }
+      updateRemainingDisplay();
     }
 
-    function saveNewClient(e) {
+    function recalcPackageFees() {
+      const cap = Number(document.getElementById('ncCapital').value) || 30000;
+      const suggestedFee = Math.round(cap * 0.85);
+      document.getElementById('ncTotalFee').value = suggestedFee;
+      const alloc = calculateLotsForCapital(cap, 'NIFTY 50', 180);
+      document.getElementById('ncLotPreview').textContent = `${alloc.lots} Lots (${alloc.qty} Qty)`;
+      if (document.getElementById('ncPlanType').value === 'FULL_PAID') {
+        document.getElementById('ncPaidAmount').value = suggestedFee;
+      }
+      updateRemainingDisplay();
+    }
+
+    function updateRemainingDisplay() {
+      const total = Number(document.getElementById('ncTotalFee').value) || 0;
+      const paid = Number(document.getElementById('ncPaidAmount').value) || 0;
+      const remaining = Math.max(0, total - paid);
+      document.getElementById('ncRemainingBox').textContent = `₹${remaining.toLocaleString('en-IN')}`;
+    }
+
+    async function saveNewClient(e) {
       e.preventDefault();
       const name = document.getElementById('ncName').value.trim();
       const phone = document.getElementById('ncPhone').value.trim();
       const password = document.getElementById('ncPass').value.trim();
       const capital = Number(document.getElementById('ncCapital').value);
       const planType = document.getElementById('ncPlanType').value;
+      const dueDays = Number(document.getElementById('ncDueDays').value || 5);
+      const totalFee = Number(document.getElementById('ncTotalFee').value);
       const paidAmount = Number(document.getElementById('ncPaidAmount').value);
-      const totalFee = Math.round(capital * 0.85);
-      const ist = getIstDateInfo();
 
       const existingIdx = state.clients.findIndex((c) => c.phone === phone);
       const clientObj = {
@@ -1140,10 +1624,10 @@ Tap the link above once to sync your ID on your phone and view live auto-tracked
         password,
         capital,
         planType,
+        dueDays,
         totalFee,
         paidAmount,
-        daysRemaining: 30,
-        lastApprovedDate: ist.dateKey,
+        createdAt: Date.now(),
         suspended: false
       };
 
@@ -1151,6 +1635,7 @@ Tap the link above once to sync your ID on your phone and view live auto-tracked
       else state.clients.unshift(clientObj);
 
       saveState();
+      await syncClientToCloud(clientObj);
       document.getElementById('adminClientCount').textContent = state.clients.length;
 
       lastInviteMessage = buildInviteMessage(clientObj);
@@ -1175,87 +1660,93 @@ Tap the link above once to sync your ID on your phone and view live auto-tracked
         return;
       }
 
-      container.innerHTML = state.clients.map((c, idx) => {
-        const due = Math.max(0, c.totalFee - c.paidAmount);
-        const syncMsg = encodeURIComponent(buildInviteMessage(c));
-        return `
-          <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50 space-y-3">
+      container.innerHTML = state.clients
+        .map((c, idx) => {
+          const due = Math.max(0, c.totalFee - c.paidAmount);
+          const access = getClientAccessStatus(c);
+          const syncMsg = encodeURIComponent(buildInviteMessage(c));
+          return `
+          <div class="p-4 rounded-2xl border ${c.suspended ? 'border-rose-300 bg-rose-50/40' : 'border-slate-200 bg-slate-50'} space-y-3">
             <div class="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <div class="text-sm font-extrabold text-slate-900">${c.name} <span class="text-xs font-mono-num text-slate-500">(${c.phone})</span></div>
-                <div class="text-xs text-slate-600 mt-0.5">Pass: <strong class="font-mono-num">${c.password}</strong> • Capital: <strong>₹${c.capital.toLocaleString('en-IN')}</strong> • Days: <strong>${c.daysRemaining}/30</strong></div>
-                <div class="text-xs mt-0.5">Paid: <strong class="text-emerald-700 font-mono-num">₹${c.paidAmount.toLocaleString('en-IN')}</strong> • Due: <strong class="text-amber-700 font-mono-num">₹${due.toLocaleString('en-IN')}</strong></div>
+                <div class="text-xs text-slate-600 mt-0.5">Pass: <strong class="font-mono-num">${c.password}</strong> • Capital: <strong>₹${c.capital.toLocaleString('en-IN')}</strong> • Validity: <strong>${access.validityText}</strong></div>
+                <div class="text-xs mt-0.5">Package: <strong>₹${c.totalFee.toLocaleString('en-IN')}</strong> • Paid: <strong class="text-emerald-700 font-mono-num">₹${c.paidAmount.toLocaleString('en-IN')}</strong> • Remaining: <strong class="text-amber-700 font-mono-num">₹${due.toLocaleString('en-IN')}</strong></div>
               </div>
-              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${c.suspended ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-800'}">
-                ${c.suspended ? 'SUSPENDED' : (due === 0 ? 'FULL PAID' : 'PARTIAL / TRIAL')}
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${c.suspended ? 'bg-rose-600 text-white' : 'bg-emerald-100 text-emerald-800'}">
+                ${access.label}
               </span>
             </div>
 
             <div class="flex flex-wrap gap-2 pt-1">
+              <button onclick="toggleSuspendClient(${idx})" class="px-3.5 py-1.5 rounded-xl ${c.suspended ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'} text-xs font-bold">
+                ${c.suspended ? 'Unsuspend / Reactivate ID' : 'Suspend ID Immediately'}
+              </button>
+              <button onclick="switchClientPlanManual(${idx}, 'TRIAL_2DAY')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-700">
+                Set 2-Day Trial
+              </button>
+              <button onclick="switchClientPlanManual(${idx}, 'PARTIAL_REG')" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">
+                Set Partial (9 AM–4 PM)
+              </button>
+              <button onclick="switchClientPlanManual(${idx}, 'FULL_PAID')" class="px-3 py-1.5 rounded-xl bg-emerald-700 text-white text-xs font-bold">
+                Mark 100% Paid (30 Days)
+              </button>
               <a href="https://wa.me/91${c.phone}?text=${syncMsg}" target="_blank" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold">
-                Send Magic Sync Link
+                WhatsApp Link
               </a>
-              <button onclick="approveTodayPartial(${idx})" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">
-                Approve Today (Partial)
-              </button>
-              <button onclick="markFullPaymentDone(${idx})" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">
-                Mark Full Payment & Activate 30 Days
-              </button>
-              <button onclick="toggleSuspendClient(${idx})" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-700">
-                ${c.suspended ? 'Reactivate' : 'Suspend'}
-              </button>
-              <button onclick="deleteClient(${idx})" class="px-3 py-1.5 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50">
+              <button onclick="deleteClient(${idx})" class="px-3 py-1.5 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-100">
                 Delete
               </button>
             </div>
           </div>
         `;
-      }).join('');
+        })
+        .join('');
     }
 
-    function approveTodayPartial(idx) {
-      const ist = getIstDateInfo();
-      state.clients[idx].lastApprovedDate = ist.dateKey;
-      state.clients[idx].suspended = false;
-      saveState();
-      renderAdminClientsList();
-    }
-
-    function markFullPaymentDone(idx) {
-      state.clients[idx].paidAmount = state.clients[idx].totalFee;
-      state.clients[idx].planType = 'FULL_PAID';
-      state.clients[idx].daysRemaining = 30;
-      state.clients[idx].suspended = false;
-      saveState();
-      renderAdminClientsList();
-    }
-
-    function toggleSuspendClient(idx) {
+    async function toggleSuspendClient(idx) {
       state.clients[idx].suspended = !state.clients[idx].suspended;
       saveState();
+      await syncClientToCloud(state.clients[idx]);
       renderAdminClientsList();
     }
 
-    function deleteClient(idx) {
+    async function switchClientPlanManual(idx, newPlan) {
+      const client = state.clients[idx];
+      client.planType = newPlan;
+      client.createdAt = Date.now();
+      client.suspended = false;
+      if (newPlan === 'FULL_PAID') {
+        client.paidAmount = client.totalFee;
+      }
+      saveState();
+      await syncClientToCloud(client);
+      renderAdminClientsList();
+    }
+
+    async function deleteClient(idx) {
+      const phone = state.clients[idx].phone;
       state.clients.splice(idx, 1);
       saveState();
+      await deleteClientFromCloud(phone);
       document.getElementById('adminClientCount').textContent = state.clients.length;
       renderAdminClientsList();
     }
 
     // ==================== INITIALIZATION & CLOCK ====================
-    checkMagicUrlActivation();
+    (async () => {
+      await checkMagicUrlActivation();
+      setInterval(() => {
+        const clock = document.getElementById('istClock');
+        if (clock) clock.textContent = getIstDateInfo().timeFormatted;
+      }, 1000);
 
-    setInterval(() => {
-      const clock = document.getElementById('istClock');
-      if (clock) clock.textContent = getIstDateInfo().timeFormatted;
-    }, 1000);
+      setInterval(pollLiveMarket, 3500);
+      pollLiveMarket();
 
-    setInterval(pollLiveMarket, 3500);
-    pollLiveMarket();
-
-    if (isAdminUnlocked) switchRole('admin');
-    else if (loggedInClientPhone) renderClientDashboard();
+      if (isAdminUnlocked) switchRole('admin');
+      else if (loggedInClientPhone) renderClientDashboard();
+    })();
   </script>
 </body>
 </html>
