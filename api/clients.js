@@ -18,7 +18,7 @@ module.exports = async (req, res) => {
   if (req.method === 'POST') {
     try {
       const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
-      if (body.passcode !== 'admin2026') {
+      if (body.passcode !== 'sam@4879') {
         return res.status(401).json({ error: 'Unauthorized' });
       }
 
